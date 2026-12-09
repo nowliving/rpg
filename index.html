@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="冒險者公會" />
@@ -113,10 +113,10 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen pb-24 select-none">
+<body class="min-h-screen pb-32 select-none">
 
   <!-- ==================== 頂部固定角色狀態列 ==================== -->
-  <header class="sticky top-0 z-30 bg-leather text-parchment-light shadow-md border-b-2 border-gold">
+  <header class="sticky top-0 z-30 bg-leather text-parchment-light shadow-md border-b-2 border-gold" style="padding-top: env(safe-area-inset-top);">
     <div class="max-w-lg mx-auto px-4 pt-3 pb-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -625,25 +625,25 @@
   </main>
 
   <!-- ==================== 底部固定 5 分頁導覽列（預設停在「今日紀錄」） ==================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-leather border-t-2 border-gold shadow-[0_-4px_12px_rgba(51,33,22,0.28)]">
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-leather border-t-2 border-gold shadow-[0_-4px_12px_rgba(51,33,22,0.28)]" style="padding-bottom: max(0.35rem, env(safe-area-inset-bottom));">
     <div class="max-w-lg mx-auto grid grid-cols-5">
-      <button onclick="switchTab('longterm')" id="nav-longterm" class="nav-btn flex flex-col items-center justify-center py-2.5 text-parchment-dark/70 hover:text-parchment-light transition">
+      <button onclick="switchTab('longterm')" id="nav-longterm" class="nav-btn flex flex-col items-center justify-center pt-2.5 pb-2 text-parchment-dark/70 hover:text-parchment-light transition">
         <i class="fa-solid fa-dragon text-base mb-0.5"></i>
         <span class="text-[10px] font-bold">長期委託</span>
       </button>
-      <button onclick="switchTab('today')" id="nav-today" class="nav-btn flex flex-col items-center justify-center py-2.5 text-gold-light transition">
+      <button onclick="switchTab('today')" id="nav-today" class="nav-btn flex flex-col items-center justify-center pt-2.5 pb-2 text-gold-light transition">
         <i class="fa-solid fa-feather-pointed text-base mb-0.5"></i>
         <span class="text-[10px] font-bold">今日紀錄</span>
       </button>
-      <button onclick="switchTab('codex')" id="nav-codex" class="nav-btn flex flex-col items-center justify-center py-2.5 text-parchment-dark/70 hover:text-parchment-light transition">
+      <button onclick="switchTab('codex')" id="nav-codex" class="nav-btn flex flex-col items-center justify-center pt-2.5 pb-2 text-parchment-dark/70 hover:text-parchment-light transition">
         <i class="fa-solid fa-book-open text-base mb-0.5"></i>
         <span class="text-[10px] font-bold">知識圖鑑</span>
       </button>
-      <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center py-2.5 text-parchment-dark/70 hover:text-parchment-light transition">
+      <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center pt-2.5 pb-2 text-parchment-dark/70 hover:text-parchment-light transition">
         <i class="fa-solid fa-calendar-days text-base mb-0.5"></i>
         <span class="text-[10px] font-bold">冒險歷程</span>
       </button>
-      <button onclick="switchTab('character')" id="nav-character" class="nav-btn flex flex-col items-center justify-center py-2.5 text-parchment-dark/70 hover:text-parchment-light transition">
+      <button onclick="switchTab('character')" id="nav-character" class="nav-btn flex flex-col items-center justify-center pt-2.5 pb-2 text-parchment-dark/70 hover:text-parchment-light transition">
         <i class="fa-solid fa-shield-halved text-base mb-0.5"></i>
         <span class="text-[10px] font-bold">角色商店</span>
       </button>
