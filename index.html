@@ -111,9 +111,20 @@
     /* 隱藏捲軸 */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 優化手機觸控反應，避免 iOS 點擊延遲 */
+    button, label, a {
+      touch-action: manipulation;
+    }
+
+    /* 懸浮公會導覽列：徹底拉高並避開 iPhone 底部橫條感應區 */
+    .floating-guild-nav {
+      bottom: 24px;
+      bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+    }
   </style>
 </head>
-<body class="min-h-screen pb-32 select-none">
+<body class="min-h-screen pb-36 select-none">
 
   <!-- ==================== 頂部固定角色狀態列 ==================== -->
   <header class="sticky top-0 z-30 bg-leather text-parchment-light shadow-md border-b-2 border-gold" style="padding-top: env(safe-area-inset-top);">
@@ -624,26 +635,26 @@
     </section>
   </main>
 
-  <!-- ==================== 底部固定 5 分頁導覽列（預設停在「今日紀錄」） ==================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-leather border-t-2 border-gold shadow-[0_-4px_12px_rgba(51,33,22,0.28)]" style="padding-bottom: max(0.35rem, env(safe-area-inset-bottom));">
-    <div class="max-w-lg mx-auto grid grid-cols-5">
-      <button onclick="switchTab('longterm')" id="nav-longterm" class="nav-btn flex flex-col items-center justify-center pt-2.5 pb-2 text-parchment-dark/70 hover:text-parchment-light transition">
+  <!-- ==================== 底部懸浮 5 分頁導覽列（預設停在「今日紀錄」） ==================== -->
+  <nav class="floating-guild-nav fixed inset-x-3 z-30 max-w-lg mx-auto bg-leather/95 backdrop-blur-sm border-2 border-gold rounded-2xl shadow-[0_8px_24px_rgba(51,33,22,0.45)]">
+    <div class="grid grid-cols-5 px-1">
+      <button onclick="switchTab('longterm')" id="nav-longterm" class="nav-btn flex flex-col items-center justify-center py-2.5 text-parchment-dark/70 hover:text-parchment-light active:scale-95 transition">
         <i class="fa-solid fa-dragon text-base mb-0.5"></i>
         <span class="text-[10px] font-bold">長期委託</span>
       </button>
-      <button onclick="switchTab('today')" id="nav-today" class="nav-btn flex flex-col items-center justify-center pt-2.5 pb-2 text-gold-light transition">
+      <button onclick="switchTab('today')" id="nav-today" class="nav-btn flex flex-col items-center justify-center py-2.5 text-gold-light active:scale-95 transition">
         <i class="fa-solid fa-feather-pointed text-base mb-0.5"></i>
         <span class="text-[10px] font-bold">今日紀錄</span>
       </button>
-      <button onclick="switchTab('codex')" id="nav-codex" class="nav-btn flex flex-col items-center justify-center pt-2.5 pb-2 text-parchment-dark/70 hover:text-parchment-light transition">
+      <button onclick="switchTab('codex')" id="nav-codex" class="nav-btn flex flex-col items-center justify-center py-2.5 text-parchment-dark/70 hover:text-parchment-light active:scale-95 transition">
         <i class="fa-solid fa-book-open text-base mb-0.5"></i>
         <span class="text-[10px] font-bold">知識圖鑑</span>
       </button>
-      <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center pt-2.5 pb-2 text-parchment-dark/70 hover:text-parchment-light transition">
+      <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center py-2.5 text-parchment-dark/70 hover:text-parchment-light active:scale-95 transition">
         <i class="fa-solid fa-calendar-days text-base mb-0.5"></i>
         <span class="text-[10px] font-bold">冒險歷程</span>
       </button>
-      <button onclick="switchTab('character')" id="nav-character" class="nav-btn flex flex-col items-center justify-center pt-2.5 pb-2 text-parchment-dark/70 hover:text-parchment-light transition">
+      <button onclick="switchTab('character')" id="nav-character" class="nav-btn flex flex-col items-center justify-center py-2.5 text-parchment-dark/70 hover:text-parchment-light active:scale-95 transition">
         <i class="fa-solid fa-shield-halved text-base mb-0.5"></i>
         <span class="text-[10px] font-bold">角色商店</span>
       </button>
