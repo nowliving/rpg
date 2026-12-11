@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>古物工坊・霧港本舖｜冒險者公會</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg-paper: #F6F2EA;
+      --card-white: #FFFFFF;
+      --card-border: #DDD4C5;
+      --card-ivory: #FAF5EB;
+      --card-ivory-border: #D9C398;
+      --ink-dark: #38291F;
+      --ink-mid: #4A3728;
+      --ink-muted: #7A6858;
+      --emerald: #1B4D3E;
+      --emerald-light: #EAF2EE;
+      --brass: #B88934;
+      --seal-red: #9E4237;
+      --seal-bg: #F9ECEA;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      margin: 0;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    /* 手帳卡片：嚴格零漸層、乾淨細框 */
+    .journal-card {
+      background-color: var(--card-white);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      position: relative;
+    }
+
+    .journal-card-ivory {
+      background-color: var(--card-ivory);
+      border: 1px solid var(--card-ivory-border);
+      border-radius: 14px;
+      position: relative;
+    }
+
+    /* 磚紅印泥印章 */
+    .seal-stamp {
+      display: inline-block;
+      color: var(--seal-red);
+      border: 2px solid var(--seal-red);
+      background-color: var(--seal-bg);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      transform: rotate(-4deg);
+    }
+
+    /* 皇家翡翠按鈕 */
+    .btn-emerald {
+      background-color: var(--emerald);
+      color: #F6F2EA;
+      border: 1px solid #13382D;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-emerald:active { transform: scale(0.98); }
+    .btn-emerald:disabled {
+      background-color: #B8B0A4;
+      border-color: #A49B8E;
+      color: #F6F2EA;
+      cursor: not-allowed;
+    }
+
+    /* 黃銅金按鈕 */
+    .btn-brass {
+      background-color: var(--brass);
+      color: #FFFFFF;
+      border: 1px solid #9A7127;
+      transition: transform 0.1s ease;
+    }
+    .btn-brass:active { transform: scale(0.98); }
+    .btn-brass:disabled {
+      background-color: #C9B99B;
+      border-color: #B8A788;
+      cursor: not-allowed;
+    }
+
+    /* 古物 CSS 狀態特效（一圖多用） */
+    .relic-silhouette {
+      filter: brightness(0.14) sepia(0.35) opacity(0.82);
+      transition: filter 0.45s ease, transform 0.35s ease;
+    }
+    .relic-damaged {
+      filter: grayscale(78%) sepia(0.28) contrast(0.9) opacity(0.84);
+      transition: filter 0.45s ease;
+    }
+    .relic-restored {
+      filter: none;
+      transition: filter 0.45s ease, transform 0.3s ease;
+    }
+
+    /* 展示櫃場景 3:2 容器與精準層架座標 */
+    .shop-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--brass);
+      background-color: #E7DFD1;
+    }
+
+    .shop-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* 單個展示格：貼齊木板底部 */
+    .cabinet-slot {
+      position: absolute;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: transform 0.15s ease;
+    }
+    .cabinet-slot:active { transform: scale(0.95); }
+    .cabinet-slot img {
+      max-width: 96%;
+      max-height: 96%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .slot-empty-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1.5px dashed #E5C88B;
+      background-color: rgba(56, 41, 31, 0.45);
+      color: #F6F2EA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    /* 訪客銅鈴點擊熱區與紅點 */
+    .bell-hotspot {
+      position: absolute;
+      right: 3.5%;
+      bottom: 13%;
+      width: 10%;
+      height: 14%;
+      z-index: 15;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+    }
+    .bell-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background-color: var(--seal-red);
+      border: 2px solid #FAF5EB;
+      animation: pulse-dot 1.8s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
+
+    /* 底部皮革導覽列 */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--ink-dark);
+      border-top: 2px solid var(--brass);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 40;
+    }
+
+    /* Modal 遮罩 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(56, 41, 31, 0.62);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-panel {
+      width: 100%;
+      max-width: 410px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background-color: var(--bg-paper);
+      border: 2px solid var(--brass);
+      border-radius: 16px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+
+  <main id="tab-workshop" class="max-w-md mx-auto px-3.5 pt-3.5 space-y-3.5">
+
+    <!-- 頂部標題與資源列 -->
+    <header class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#DDD4C5]">
+      <div class="flex items-center gap-2 min-w-0">
+        <h1 class="text-xl font-bold tracking-wide text-[#38291F] shrink-0">古物工坊</h1>
+        <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-[#1B4D3E] text-[#FAF5EB] border border-[#B88934] shrink-0">
+          霧港本舖
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#D9C398]" title="持有金幣">
+          <i class="fa-solid fa-coins text-[#B88934] text-xs"></i>
+          <span id="ui-gold" class="text-sm font-bold text-[#38291F]">0</span>
+          <span class="text-[11px] font-bold text-[#B88934]">G</span>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-[#FAF5EB] border border-[#D9C398]" title="修復金粉">
+          <i class="fa-solid fa-sparkles text-[#B88934] text-xs"></i>
+          <span id="ui-dust" class="text-xs font-bold text-[#38291F]">0</span>
+        </div>
+        <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-[#FAF5EB] border border-[#D9C398]" title="訪客銅鈴（隨時加邀常客）">
+          <i class="fa-solid fa-bell text-[#9E4237] text-xs"></i>
+          <span id="ui-bells" class="text-xs font-bold text-[#38291F]">0</span>
+        </div>
+        <!-- 獨立測試用模擬器按鈕：正式串接主程式後將 SIM_ENABLED 改為 false 即可自動隱藏 -->
+        <button id="btn-sim-trigger" onclick="WorkshopApp.openSimModal()" class="w-8 h-8 rounded-full bg-white border border-[#DDD4C5] text-[#4A3728] flex items-center justify-center active:scale-95" title="主程式連動模擬器">
+          <i class="fa-solid fa-sliders text-xs"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 霧港本舖 2D 場景與互動展示櫃 -->
+    <section class="space-y-1.5">
+      <div class="shop-stage" id="shop-stage">
+        <img id="shop-bg-img" src="assets/shop_w1_lv1.jpeg" alt="霧港本舖工坊場景" class="shop-bg-img" />
+        <div id="cabinet-slots-layer"></div>
+        <div class="bell-hotspot" onclick="WorkshopApp.switchSubTab('upgrade')" title="查看奇幻訪客便籤">
+          <span id="bell-notify-dot" class="bell-dot hidden"></span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs px-1 text-[#7A6858]">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-[#1B4D3E]" id="ui-shop-title">巷弄古物小鋪</span>
+          <span>·</span>
+          <span>名聲 <strong class="text-[#38291F]" id="ui-prestige">0</strong></span>
+        </div>
+        <button onclick="WorkshopApp.openCabinetHelp()" class="text-[#B88934] font-medium flex items-center gap-1">
+          <i class="fa-regular fa-hand-pointer"></i>
+          <span>點擊櫃格換藏品</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 三段式切換分頁 -->
+    <nav class="grid grid-cols-3 bg-white border border-[#D9C398] rounded-xl overflow-hidden p-1 gap-1">
+      <button id="subtab-btn-explore" onclick="WorkshopApp.switchSubTab('explore')" class="py-2 text-xs font-bold rounded-lg transition-colors">
+        尋寶與修復
+      </button>
+      <button id="subtab-btn-codex" onclick="WorkshopApp.switchSubTab('codex')" class="py-2 text-xs font-bold rounded-lg transition-colors">
+        藏品圖鑑
+      </button>
+      <button id="subtab-btn-upgrade" onclick="WorkshopApp.switchSubTab('upgrade')" class="py-2 text-xs font-bold rounded-lg transition-colors relative">
+        擴建與訪客
+        <span id="subtab-visitor-dot" class="hidden absolute top-1.5 right-2 w-2 h-2 rounded-full bg-[#9E4237]"></span>
+      </button>
+    </nav>
+
+    <!-- ==================== 子分頁 1：尋寶與修復 ==================== -->
+    <section id="subtab-explore" class="space-y-3">
+
+      <!-- 卡片 1：探勘尋寶隊 -->
+      <div class="journal-card p-3.5 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1 flex-1">
+            <div class="flex items-center gap-1.5">
+              <i class="fa-regular fa-map text-[#B88934]"></i>
+              <h2 class="text-sm font-bold text-[#38291F]">公會探勘尋寶隊</h2>
+            </div>
+            <p class="text-xs text-[#7A6858]">
+              現實每完成 <strong class="text-[#38291F]">3 項任務</strong> 前進 1 步，滿 5 步免費領取行囊
+            </p>
+            <p class="text-[11px] text-[#1B4D3E] font-medium" id="ui-expedition-subtext">
+              目前進度：0 / 5 步
+            </p>
+          </div>
+          <div class="flex flex-col items-center shrink-0">
+            <img src="assets/chest_w1_t1.png" alt="旅人舊行囊" class="w-14 h-14 object-contain" />
+            <span class="text-[11px] font-bold text-[#4A3728] mt-0.5">旅人舊行囊</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between px-1" id="ui-expedition-dots"></div>
+
+        <button id="btn-claim-expedition" onclick="WorkshopApp.claimExpeditionChest()" class="w-full py-2.5 rounded-lg text-xs font-bold btn-emerald">
+          探勘進行中
+        </button>
+      </div>
+
+      <!-- 卡片 2：主線傳世委任狀 -->
+      <div id="voucher-card" class="hidden journal-card-ivory p-3.5 flex items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-1.5">
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#9E4237] text-white">主線獎勵</span>
+            <h3 class="text-sm font-bold text-[#38291F]">傳世古物委任狀 × <span id="ui-voucher-count">0</span></h3>
+          </div>
+          <p class="text-xs text-[#7A6858]">攻克長期主線章節獲得，可免費兌換未收錄的傳世秘寶</p>
+        </div>
+        <button onclick="WorkshopApp.redeemLegendaryVoucher()" class="px-3 py-2 rounded-lg text-xs font-bold btn-brass shrink-0">
+          立即兌換
+        </button>
+      </div>
+
+      <!-- 卡片 3：修復工作台 -->
+      <div class="journal-card-ivory p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-hammer text-[#B88934]"></i>
+            <h2 class="text-sm font-bold text-[#38291F]">修復工作台</h2>
+          </div>
+          <span id="workbench-seal" class="seal-stamp">空閒中</span>
+        </div>
+        <div id="workbench-body"></div>
+      </div>
+
+      <!-- 卡片 4：行商市集寶匣 -->
+      <div class="journal-card p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-box-open text-[#B88934]"></i>
+            <h2 class="text-sm font-bold text-[#38291F]">行商古物市集</h2>
+          </div>
+          <span id="ui-scholar-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-[#EAF2EE] text-[#1B4D3E] font-bold border border-[#C6DCD2]">
+            學者鑑定專長：未解鎖
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2" id="chest-shop-grid"></div>
+        <p class="text-[11px] text-[#7A6858] leading-relaxed">
+          <i class="fa-solid fa-circle-info text-[#B88934] mr-1"></i>
+          重複開出的古物將自動轉化為「修復金粉」並返還部分金幣，零浪費純正向累積。
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 子分頁 2：藏品圖鑑 ==================== -->
+    <section id="subtab-codex" class="hidden space-y-3">
+      <div class="journal-card p-3 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs text-[#7A6858]">霧港本舖藏品收錄進度</p>
+          <p class="text-base font-bold text-[#38291F]">
+            <span id="ui-codex-owned">0</span> / <span id="ui-codex-total">12</span> 件
+            <span class="text-xs font-normal text-[#1B4D3E] ml-1" id="ui-codex-restored-note">（已修復 0 件）</span>
+          </p>
+        </div>
+        <div class="flex gap-1" id="codex-filter-bar">
+          <button onclick="WorkshopApp.setCodexFilter('all')" data-filter="all" class="codex-filter-btn px-2 py-1 text-xs font-bold rounded-md">全部</button>
+          <button onclick="WorkshopApp.setCodexFilter('1')" data-filter="1" class="codex-filter-btn px-2 py-1 text-xs font-bold rounded-md">凡品</button>
+          <button onclick="WorkshopApp.setCodexFilter('2')" data-filter="2" class="codex-filter-btn px-2 py-1 text-xs font-bold rounded-md">珍品</button>
+          <button onclick="WorkshopApp.setCodexFilter('3')" data-filter="3" class="codex-filter-btn px-2 py-1 text-xs font-bold rounded-md">傳世</button>
+        </div>
+      </div>
+      <div id="codex-grid" class="grid grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- ==================== 子分頁 3：擴建與訪客 ==================== -->
+    <section id="subtab-upgrade" class="hidden space-y-3">
+
+      <!-- 奇幻訪客尋物拓印便籤（方案 A ＋ 3 項優化） -->
+      <div class="journal-card-ivory p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-regular fa-envelope-open text-[#9E4237]"></i>
+            <h2 class="text-sm font-bold text-[#38291F]">今日櫃檯訪客</h2>
+          </div>
+          <span class="text-[11px] text-[#7A6858]">每日 1 客 · 僅拓印不收走古物</span>
+        </div>
+        <div id="visitor-note-container"></div>
+      </div>
+
+      <!-- 奇幻常客感謝錄（5 階關係升等＋專屬信物） -->
+      <div class="journal-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-book-bookmark text-[#9E4237]"></i>
+            <h2 class="text-sm font-bold text-[#38291F]">奇幻常客感謝錄</h2>
+          </div>
+          <span class="text-xs text-[#7A6858]" id="ui-guestbook-count">點擊翻閱手帳</span>
+        </div>
+        <div id="guestbook-grid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- 工坊階段擴建 -->
+      <div class="journal-card p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-store text-[#1B4D3E]"></i>
+            <h2 class="text-sm font-bold text-[#38291F]">霧港本舖裝潢修繕</h2>
+          </div>
+          <span class="text-xs font-bold text-[#B88934]" id="ui-shop-lv-pill">Lv.1 / 3</span>
+        </div>
+        <div id="shop-upgrade-container"></div>
+      </div>
+
+      <!-- 工坊三大輔助設施 -->
+      <div class="journal-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-compass-drafting text-[#B88934]"></i>
+            <h2 class="text-sm font-bold text-[#38291F]">工坊器物升級</h2>
+          </div>
+          <span class="text-[11px] text-[#7A6858]">永久增益效果</span>
+        </div>
+        <div id="facility-list" class="space-y-2"></div>
+      </div>
+
+      <!-- 跨界拓店藍圖預告 -->
+      <div class="journal-card p-3.5 bg-[#FAF5EB] border-dashed border-[#D9C398] flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold text-[#4A3728]"><i class="fa-solid fa-cloud text-[#B88934] mr-1"></i>跨界拓店計畫（籌備中）</p>
+          <p class="text-[11px] text-[#7A6858] mt-0.5">下一站：浮空群島・雲端飛艇當舖，敬請期待後續更新。</p>
+        </div>
+        <span class="text-[10px] px-2 py-1 rounded bg-white border border-[#DDD4C5] text-[#7A6858] shrink-0">W2 預留</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部皮革導覽列 -->
+  <footer class="bottom-nav">
+    <div class="max-w-md mx-auto grid grid-cols-5 text-center py-2">
+      <button onclick="WorkshopApp.goHostTab('longterm', '長期委託')" class="flex flex-col items-center gap-0.5 text-[#B8A99A]">
+        <i class="fa-solid fa-flag text-base"></i>
+        <span class="text-[10px]">長期委託</span>
+      </button>
+      <button onclick="WorkshopApp.goHostTab('today', '今日紀錄')" class="flex flex-col items-center gap-0.5 text-[#B8A99A]">
+        <i class="fa-solid fa-feather-pointed text-base"></i>
+        <span class="text-[10px]">今日紀錄</span>
+      </button>
+      <button onclick="WorkshopApp.goHostTab('codex', '圖鑑歷程')" class="flex flex-col items-center gap-0.5 text-[#B8A99A]">
+        <i class="fa-solid fa-book-open text-base"></i>
+        <span class="text-[10px]">圖鑑歷程</span>
+      </button>
+      <button onclick="WorkshopApp.goHostTab('character', '角色商店')" class="flex flex-col items-center gap-0.5 text-[#B8A99A]">
+        <i class="fa-solid fa-shield-halved text-base"></i>
+        <span class="text-[10px]">角色商店</span>
+      </button>
+      <button class="flex flex-col items-center gap-0.5 text-[#B88934] font-bold">
+        <i class="fa-solid fa-shop text-base"></i>
+        <span class="text-[10px]">古物工坊</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- 通用彈窗 -->
+  <div id="modal-root" class="hidden modal-backdrop" onclick="WorkshopApp.closeModalOnBackdrop(event)">
+    <div id="modal-panel" class="modal-panel p-4"></div>
+  </div>
+
+  <!-- 浮動提示 -->
+  <div id="toast-bar" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] hidden px-4 py-2 rounded-full bg-[#38291F] text-[#FAF5EB] text-xs font-bold border border-[#B88934] whitespace-nowrap"></div>
+
+  <script>
+    /* =========================================================================
+       1. 主程式連動橋接層（GUILD_BRIDGE）
+       -------------------------------------------------------------------------
+       未來在新對話串接主程式 index.html 時，只需要修改這一個區塊即可完成整合！
+       - 將 SIM_ENABLED 改為 false 可隱藏右上角模擬器按鈕。
+       - 將 HOST_LINK_ACTIVE 改為 true 並設定好 index.html 對應 hash，點擊底部導覽就會直接返回主程式。
+       ========================================================================= */
+    const SIM_ENABLED = false;
+    const HOST_LINK_ACTIVE = true;
+    const HOST_INDEX_URL = 'index.html';
+    const HOST_STORAGE_KEY = 'guild_rpg_data_v2';
+
+    const GUILD_BRIDGE = {
+      _loadHost() {
+        const raw = localStorage.getItem(HOST_STORAGE_KEY);
+        if (raw) {
+          try { return JSON.parse(raw); } catch (e) {}
+        }
+        return { user: { name: '見習冒險者', totalExp: 0, gold: 0 }, records: [] };
+      },
+      _saveHost(data) {
+        localStorage.setItem(HOST_STORAGE_KEY, JSON.stringify(data));
+      },
+      getGold() {
+        const h = this._loadHost();
+        return Math.max(0, Number(h.user && h.user.gold) || 0);
+      },
+      addGold(amount) {
+        const h = this._loadHost();
+        h.user = h.user || { name: '見習冒險者', totalExp: 0, gold: 0 };
+        h.user.gold = Math.max(0, (Number(h.user.gold) || 0) + amount);
+        this._saveHost(h);
+        return h.user.gold;
+      },
+      spendGold(amount) {
+        const h = this._loadHost();
+        h.user = h.user || { name: '見習冒險者', totalExp: 0, gold: 0 };
+        const current = Number(h.user.gold) || 0;
+        if (current < amount) return false;
+        h.user.gold = current - amount;
+        this._saveHost(h);
+        return true;
+      },
+      getLevel() {
+        const h = this._loadHost();
+        const totalExp = Math.max(0, Number(h.user && h.user.totalExp) || 0);
+        return Math.floor(totalExp / 100) + 1;
+      },
+      getNotesCount() {
+        const h = this._loadHost();
+        if (!Array.isArray(h.records)) return 0;
+        return h.records.filter(r => r.type === 'knowledge').length;
+      }
+    };
+
+    /* =========================================================================
+       2. 霧港本舖資料表（精準對應 assets/ 內 22 張正式圖檔）
+       ========================================================================= */
+    const SHOP_LEVELS = [
+      {
+        lv: 1,
+        name: '霧港本舖・初創木鋪',
+        img: 'assets/shop_w1_lv1.jpeg',
+        slotsUnlocked: 2,
+        costGold: 0,
+        reqPlayerLv: 1,
+        desc: '乾淨溫馨的原木店面，開放中央展示櫃第 2 層（2 格陳列位）。'
+      },
+      {
+        lv: 2,
+        name: '霧港本舖・翡翠絨布沙龍',
+        img: 'assets/shop_w1_lv2.jpeg',
+        slotsUnlocked: 4,
+        costGold: 600,
+        reqPlayerLv: 2,
+        desc: '換上墨綠絨布背板、彩繪花窗與翡翠金漆招牌，開放 4 格陳列位。'
+      },
+      {
+        lv: 3,
+        name: '霧港本舖・皇室金箔博物閣',
+        img: 'assets/shop_w1_lv3.jpeg',
+        slotsUnlocked: 6,
+        costGold: 1400,
+        reqPlayerLv: 4,
+        desc: '加裝皇室金箔雕花櫃頂、層架黃銅護欄與翡翠垂簾，全開 6 格陳列位！'
+      }
+    ];
+
+    const CABINET_SLOT_POSITIONS = [
+      { index: 0, unlockLv: 1, left: '36.2%', top: '42.0%', width: '13.2%', height: '14.8%', label: '中層左座' },
+      { index: 1, unlockLv: 1, left: '50.6%', top: '42.0%', width: '13.2%', height: '14.8%', label: '中層右座' },
+      { index: 2, unlockLv: 2, left: '36.2%', top: '26.5%', width: '13.2%', height: '13.2%', label: '上層左座' },
+      { index: 3, unlockLv: 2, left: '50.6%', top: '26.5%', width: '13.2%', height: '13.2%', label: '上層右座' },
+      { index: 4, unlockLv: 3, left: '36.2%', top: '58.4%', width: '13.2%', height: '14.4%', label: '下層左座' },
+      { index: 5, unlockLv: 3, left: '50.6%', top: '58.4%', width: '13.2%', height: '14.4%', label: '下層右座' }
+    ];
+
+    const CHESTS = [
+      { id: 't1', name: '旅人舊行囊', price: 100, img: 'assets/chest_w1_t1.png', badge: '入門尋寶', weights: { 1: 72, 2: 24, 3: 4 } },
+      { id: 't2', name: '霧港遺跡箱', price: 300, img: 'assets/chest_w1_t2.png', badge: '珍品優選', weights: { 1: 25, 2: 58, 3: 17 } },
+      { id: 't3', name: '皇室翡翠匣', price: 600, img: 'assets/chest_w1_t3.png', badge: '必出珍品+', weights: { 1: 0, 2: 55, 3: 45 } }
+    ];
+
+    const RELICS = [
+      {
+        id: 'w1_t1_watch', name: '星紋黃銅懷錶', tier: 1, img: 'assets/w1_t1_watch.png',
+        prestige: 30, restoreSteps: 2, restoreGold: 35, restoreDust: 10,
+        lore: '玫瑰銅金錶殼內刻有霧港舊燈塔的北斗星位，上緊發條時會發出如雨滴般規律的滴答聲。',
+        quiz: { q: '這只懷錶的內蓋刻有什麼圖案？', options: ['霧港北斗星宿紋', '矮人礦坑地圖', '王室家徽'], ans: 0 }
+      },
+      {
+        id: 'w1_t1_quill', name: '紫晶火漆羽毛筆組', tier: 1, img: 'assets/w1_t1_quill.png',
+        prestige: 30, restoreSteps: 2, restoreGold: 35, restoreDust: 10,
+        lore: '以紫水晶切面打造的防傾墨水瓶搭配海鳥藍尖飛羽，據說寫下的筆記特別容易記進腦海。',
+        quiz: { q: '瓶中殘留的微香墨水最適合用來書寫什麼？', options: ['學者知識手札', '海盜通緝令', '料理食譜'], ans: 0 }
+      },
+      {
+        id: 'w1_t1_lantern', name: '彩窗古銅提燈', tier: 1, img: 'assets/w1_t1_lantern.png',
+        prestige: 35, restoreSteps: 2, restoreGold: 40, restoreDust: 10,
+        lore: '霧港濃霧夜裡巡夜人最愛的八角提燈，四色彩玻會把平淡的燭火折射成溫暖的寶石微光。',
+        quiz: { q: '這盞古銅提燈在霧港原本的用途是？', options: ['濃霧夜裡的引路提燈', '鍊金加熱爐', '捕捉螢火蟲的籠子'], ans: 0 }
+      },
+      {
+        id: 'w1_t1_compass', name: '純銀星盤羅盤', tier: 1, img: 'assets/w1_t1_compass.png',
+        prestige: 35, restoreSteps: 2, restoreGold: 40, restoreDust: 10,
+        lore: '拉絲純銀外殼與赤紅磁針，翻開透雕星軌蓋後，在沒有星光的陰天也能辨識山丘方向。',
+        quiz: { q: '翻開羅盤上蓋後可以看到哪種精工結構？', options: ['透雕星軌天球圖', '微型音樂盒音梳', '隱藏暗格鏡面'], ans: 0 }
+      },
+      {
+        id: 'w1_t2_musicbox', name: '酒紅琺瑯音樂盒', tier: 2, img: 'assets/w1_t2_musicbox.png',
+        prestige: 80, restoreSteps: 3, restoreGold: 70, restoreDust: 20,
+        lore: '櫻桃紅木鑲嵌景泰藍花卉，打開酒紅絨布盒蓋，中央微型金天使會隨雙滾筒旋律緩緩旋轉。',
+        quiz: { q: '這座音樂盒能奏出清亮和聲的關鍵工藝是？', options: ['雙發條滾筒與精鋼音梳', '內藏迷你風笛管', '共鳴水晶片'], ans: 0 }
+      },
+      {
+        id: 'w1_t2_armillary', name: '星海渾天儀', tier: 2, img: 'assets/w1_t2_armillary.png',
+        prestige: 85, restoreSteps: 3, restoreGold: 75, restoreDust: 20,
+        lore: '金銀雙色黃道星環包覆青金石天球，大理石獸爪底座還嵌有一枚精準微型羅盤。',
+        quiz: { q: '渾天儀中央深藍色球體採用了哪種礦石色澤？', options: ['青金石星圖釉面', '黑曜石原礦', '深海珊瑚'], ans: 0 }
+      },
+      {
+        id: 'w1_t2_violin', name: '工坊手工小提琴', tier: 2, img: 'assets/w1_t2_violin.png',
+        prestige: 85, restoreSteps: 3, restoreGold: 75, restoreDust: 20,
+        lore: '山丘地下木工坊的得意之作，琥珀紅木漆面溫潤如蜜，黃銅雕花尾片刻著樂師的祝福。',
+        quiz: { q: '這把手工小提琴最珍貴的音色來源是？', options: ['熟成風乾楓木與琥珀漆', '全黃銅共鳴箱', '空心象牙琴頸'], ans: 0 }
+      },
+      {
+        id: 'w1_t2_grimoire', name: '自動翻頁羊皮典籍', tier: 2, img: 'assets/w1_t2_grimoire.png',
+        prestige: 90, restoreSteps: 3, restoreGold: 80, restoreDust: 25,
+        lore: '書脊暗藏微型黃銅發條齒輪與機械翻頁臂，只要輕叩桌面，典籍便會翻至你想查閱的那一頁。',
+        quiz: { q: '驅動這本羊皮典籍自動翻頁的秘密在於？', options: ['書脊內嵌的微型黃銅齒輪', '夾在書頁間的風精靈', '書籤上的磁石'], ans: 0 }
+      },
+      {
+        id: 'w1_t3_cat_baron', name: '翡翠眼貓男爵瓷偶', tier: 3, img: 'assets/w1_t3_cat_baron.png',
+        prestige: 180, restoreSteps: 4, restoreGold: 120, restoreDust: 35,
+        lore: '霧港本舖的靈魂象徵。雪白釉瓷搭配酒紅金絲絨燕尾服，據說在夕陽餘暉下，他的翡翠雙眼會流露出溫柔的微笑。',
+        quiz: { q: '關於這尊紳士貓男爵瓷偶最著名的傳說是？', options: ['黃昏時雙眼會映出溫暖故事', '半夜會自己去抓老鼠', '輕敲帽子會掉出金幣'], ans: 0 }
+      },
+      {
+        id: 'w1_t3_clock', name: '妖精王發條座鐘', tier: 3, img: 'assets/w1_t3_clock.png',
+        prestige: 190, restoreSteps: 4, restoreGold: 130, restoreDust: 35,
+        lore: '每逢整點十二響，鐘樓頂端金亭裡的微型妖精便會隨星月錶盤起舞，彷彿將一段溫柔時光封存於此。',
+        quiz: { q: '這座城堡發條鐘在整點報時會發生什麼景象？', options: ['頂層金亭的微型妖精翩然起舞', '鐘擺會吐出彩色煙霧', '錶盤會倒轉一圈'], ans: 0 }
+      },
+      {
+        id: 'w1_t3_hourglass', name: '永恆流金沙漏', tier: 3, img: 'assets/w1_t3_hourglass.png',
+        prestige: 185, restoreSteps: 4, restoreGold: 125, restoreDust: 35,
+        lore: '金銀藤蔓立柱鑲嵌紫水晶與藍寶石，玻璃瓶內流淌的星塵金沙象徵著「每一份日常自律終將匯聚成光」。',
+        quiz: { q: '沙漏上下金屬圓盤上細膩鐫刻著什麼紋飾？', options: ['太陽徽章與黃道十二宮', '霧港潮汐時刻表', '飛艇航線圖'], ans: 0 }
+      },
+      {
+        id: 'w1_t3_globe', name: '星海古董地球儀', tier: 3, img: 'assets/w1_t3_globe.png',
+        prestige: 200, restoreSteps: 4, restoreGold: 135, restoreDust: 40,
+        lore: '描繪著古大陸、帆船與星宿連線的深海藍球體，傳說旋轉它時能隱約窺見下一個異世界的輪廓。',
+        quiz: { q: '這座傳世地球儀的大理石獅爪底座上嵌有什麼儀器？', options: ['精密微型指針羅盤', '微縮日晷', '氣壓計'], ans: 0 }
+      }
+    ];
+
+    /* 5 階奇幻常客關係定義 */
+    const BOND_TIERS = [
+      { lv: 0, label: '陌生', min: 0,  next: 1,    badgeClass: 'bg-[#F6F2EA] text-[#7A6858] border-[#DDD4C5]' },
+      { lv: 1, label: '初識', min: 1,  next: 3,    badgeClass: 'bg-[#EAF2EE] text-[#1B4D3E] border-[#C6DCD2]' },
+      { lv: 2, label: '常客', min: 3,  next: 6,    badgeClass: 'bg-[#FAF5EB] text-[#B88934] border-[#D9C398]' },
+      { lv: 3, label: '熟客', min: 6,  next: 10,   badgeClass: 'bg-[#1B4D3E] text-[#FAF5EB] border-[#1B4D3E]' },
+      { lv: 4, label: '摯友', min: 10, next: null, badgeClass: 'bg-[#9E4237] text-white border-[#9E4237]' }
+    ];
+
+    const VISITORS = [
+      {
+        id: 'theo',
+        name: '霧港鐘錶學徒・提歐',
+        shortName: '提歐',
+        title: '機械與齒輪愛好者',
+        img: 'assets/npc_w1_theo.png',
+        preferred: ['w1_t1_watch', 'w1_t1_compass', 'w1_t3_clock'],
+        scenarios: [
+          { tag: '趁午休溜來串門的提歐', bonus: false },
+          { tag: '剛修好大鐘塔心情大好的提歐', bonus: true },
+          { tag: '帶著新擦亮護目鏡來訪的提歐', bonus: false }
+        ],
+        greetings: {
+          0: '您好！請問這裡是霧港本舖嗎？我在筆記裡讀到這件機械古物，能讓我拓印一份結構圖嗎？',
+          1: '店主午安！上次那份拓印幫了大忙，今天也想觀摩這件藏品，放心，我絕不帶走原物！',
+          2: '老樣子，剛結束工坊實習就跑來了！聽說你手邊有這件精工藏品，能借我看一眼拓印嗎？',
+          3: '嘿，老朋友！這間店現在比鐘錶工會還讓人放鬆，今天想請你幫我拓印這件寶貝。',
+          4: '只要推開這扇門，再複雜的發條難題都覺得有解了！今天也來向摯友請教這件珍品囉。'
+        },
+        thanks: '太精妙了！這些齒輪的咬合角度讓我豁然開朗，這份賞金與工坊印章請務必收下。',
+        teaReply: '沒關係沒關係！能坐在這兒喝杯熱茶、看看你修復好的工具台就超開心了，這點小點心費請收下！',
+        letter1: '店主您好，謝謝你願意讓一個冒失學徒借閱古物拓印。你的工坊裡有種讓人靜下心來的魔力，以後我還會常來的！',
+        letter2: '其實剛當學徒時，我常怕自己手抖弄壞客人的懷錶。但每次看到你慢慢修復藏品、不急不躁的樣子，我也學會相信時間的累積了。',
+        keepsake: { name: '精工齒輪吊飾', effect: '修復工作台金幣花費永久再省 10%' }
+      },
+      {
+        id: 'vera',
+        name: '流浪吟遊詩人・薇拉',
+        shortName: '薇拉',
+        title: '書影與故事旅人',
+        img: 'assets/npc_w1_vera.png',
+        preferred: ['w1_t2_musicbox', 'w1_t2_violin', 'w1_t3_cat_baron'],
+        scenarios: [
+          { tag: '雨天推門避雨的薇拉', bonus: false },
+          { tag: '剛譜完新曲靈感滿溢的薇拉', bonus: true },
+          { tag: '帶著舊書香前來散步的薇拉', bonus: false }
+        ],
+        greetings: {
+          0: '打擾了，山丘上的微風引領我來到這裡。能否讓我拓印這件古物的模樣，寫進我的新詩集呢？',
+          1: '又見面了！聽說你最近讀了好故事，我想借這件藏品的韻味譜一段旋律，只需拓印即可。',
+          2: '每次經過霧港，總會忍不住想來聽聽你店裡的音樂盒。今天能讓我拓印這件藏品嗎？',
+          3: '店主，窗外的彩繪玻璃把你的店映得好溫柔。借我拓印這件藏品吧，我把最新章節念給你聽。',
+          4: '霧港本舖已經成為我旅途中最捨不得離開的港灣了。今天也請借我一點來自這件珍品的靈感吧！'
+        },
+        thanks: '靈感源源不絕地湧出來了！這首為霧港本舖寫下的小夜曲，謹獻給溫柔的店主。',
+        teaReply: '正好我也走累了，能和店主喝杯茶聊聊最近看過的好書好戲，比找到任何樂譜都珍貴呢！',
+        letter1: '親愛的店主，謝謝你的拓印與熱茶。我把霧港本舖的銅鈴聲寫進了前奏裡，希望下次來訪時能輕輕哼給你聽。',
+        letter2: '流浪久了，我才發現最動人的故事往往不在遠方的大戰役裡，而是像你這樣，每天認真記錄生活與讀過的每一頁書。',
+        keepsake: { name: '霧港小夜曲手稿', effect: '開箱重複藏品轉化的修復金粉永久 +5' }
+      },
+      {
+        id: 'arthur',
+        name: '星象學者・亞瑟教授',
+        shortName: '亞瑟教授',
+        title: '天文與典籍考據家',
+        img: 'assets/npc_w1_arthur.png',
+        preferred: ['w1_t1_quill', 'w1_t2_armillary', 'w1_t2_grimoire', 'w1_t3_globe'],
+        scenarios: [
+          { tag: '剛結束觀星散步經過的亞瑟教授', bonus: false },
+          { tag: '解開古星圖難題興致高昂的亞瑟教授', bonus: true },
+          { tag: '夾著厚筆記本來訪的亞瑟教授', bonus: false }
+        ],
+        greetings: {
+          0: '喔呵呵，真是間雅緻的古物舖。老夫正在考證這件器物的銘文，可否商借一份鑑定拓印？',
+          1: '午安，年輕的收藏家！看你的知識筆記如此紮實，不知今天能否借我拓印這件學術珍品？',
+          2: '老夫又來叨擾啦！貴店的考據水準越來越專業了，這件藏品的細節能借我抄錄一份嗎？',
+          3: '每次與你交流，都像回到學院最純粹的研究時光。今天想請你分享這件古物的拓印圖紙。',
+          4: '能結識你這樣細心又有耐心的知音，真是老夫晚年一大樂事！來，讓我看看這件寶貝的拓印吧。'
+        },
+        thanks: '這份考據資料簡直是無價之寶！祝你在研究與日常的每一步都從容明朗。',
+        teaReply: '無妨無妨，考據本就講求機緣。這杯茶火候正好，老夫就留下這點茶資，改日再來尋寶！',
+        letter1: '致霧港本舖店主：感謝你慷慨分享拓印。你對藏品的整理條理分明，假以時日必成霧港首屈一指的博物大家。',
+        letter2: '做學問與修古物其實是一樣的——不必害怕一時看不懂全貌，只要每天穩穩推導一小步，星軌終會為你連成線。',
+        keepsake: { name: '黃銅考據放大鏡', effect: '開箱三選一鑑定猜對時，額外賞金永久 +20 G' }
+      },
+      {
+        id: 'ayue',
+        name: '旅貓古董商・阿月',
+        shortName: '阿月',
+        title: '霧港商會巡禮特使',
+        img: 'assets/npc_w1_ayue.png',
+        preferred: ['w1_t1_lantern', 'w1_t3_cat_baron', 'w1_t3_hourglass', 'w1_t3_globe'],
+        scenarios: [
+          { tag: '悠哉巡店順路串門的阿月', bonus: false },
+          { tag: '帶著商會紅利袋來的阿月', bonus: true },
+          { tag: '在窗邊曬完太陽精神飽滿的阿月', bonus: false }
+        ],
+        greetings: {
+          0: '喵哼，這間新開的小店氣味不錯嘛。商會年鑑缺這件古物的畫頁，借我拓印一下，賞金不會少給的。',
+          1: '又見面了喵！你這個月的帳務打理得有聲有色，快把這件好東西的拓印拿出來讓本喵鑑定一下。',
+          2: '喵～霧港本舖現在口碑響亮得很呢！商會點名想收錄這件藏品的拓印，合作愉快囉！',
+          3: '別的店我可懶得爬上山丘，但你這裡的展示櫃百看不厭喵。來份拓印，順便聊聊近況吧！',
+          4: '本喵宣布，霧港本舖正式成為山丘第一御用名店！老規矩，借張拓印，賞金照頂級規格算給你喵！'
+        },
+        thanks: '果然眼光獨到！霧港本舖的名聲已經傳遍山丘小鎮了，下次再帶好貨來找你喵！',
+        teaReply: '哼哼，沒有現貨也沒關係喵，你這兒的午後陽光和熱茶配得剛剛好，這點茶資收著，慢慢收集不著急！',
+        letter1: '給還算上道的店主：本喵走過這麼多商會，少見像你這樣不急功近利卻把小店養得越來越亮眼的掌櫃。繼續保持喵！',
+        letter2: '偷偷告訴你，當初是我故意在山丘小路晃悠，才把你引來霧港的。現在看著展示櫃一件件亮起來，本喵果然沒看走眼！',
+        keepsake: { name: '商會金秤推薦函', effect: '所有奇幻訪客拓印委託的金幣賞金永久 +10%' }
+      }
+    ];
+
+    const FACILITIES = [
+      { id: 'desk', name: '胡桃木鑑定書桌', icon: 'fa-scale-balanced', maxLv: 3, costs: [180, 420], desc: (lv) => `三選一鑑定猜對時，額外賞金 +${lv * 25} G` },
+      { id: 'bench', name: '精工修復工具台', icon: 'fa-screwdriver-wrench', maxLv: 3, costs: [220, 480], desc: (lv) => `古物修復費用享 ${Math.round((1 - (lv - 1) * 0.15) * 100)}% 折扣` },
+      { id: 'sign', name: '商會認證金漆招牌', icon: 'fa-award', maxLv: 3, costs: [250, 550], desc: (lv) => `訪客拓印委託賞金提升 +${(lv - 1) * 20}%` }
+    ];
+
+    /* =========================================================================
+       3. 核心狀態與邏輯（WorkshopApp）
+       ========================================================================= */
+    const STORAGE_KEY = 'adventurer_guild_workshop_v2';
+
+    function getTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    const DEFAULT_STATE = {
+      shopLv: 1,
+      dust: 30,
+      visitorBells: 1,
+      expeditionTasks: 6,
+      vouchers: 0,
+      facilities: { desk: 1, bench: 1, sign: 1 },
+      owned: {
+        w1_t1_watch: { count: 1, progress: 1, restored: false, gildLv: 0 }
+      },
+      workbenchRelicId: 'w1_t1_watch',
+      cabinet: [null, null, null, null, null, null],
+      lastVisitDate: '',
+      dailyQuotaUsed: false,
+      dailyRefreshUsed: false,
+      activeVisitor: null,
+      visitorBonds: { theo: 0, vera: 0, arthur: 0, ayue: 0 }
+    };
+
+    const WorkshopApp = {
+      state: null,
+      currentSubTab: 'explore',
+      codexFilter: 'all',
+
+      init() {
+        if (!SIM_ENABLED) {
+          const simBtn = document.getElementById('btn-sim-trigger');
+          if (simBtn) simBtn.classList.add('hidden');
+        }
+        this.load();
+        this.checkDailyRollover();
+        this.renderAll();
+      },
+
+      load() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            this.state = {
+              ...DEFAULT_STATE,
+              ...parsed,
+              facilities: { ...DEFAULT_STATE.facilities, ...(parsed.facilities || {}) },
+              owned: { ...(parsed.owned || {}) },
+              cabinet: Array.isArray(parsed.cabinet) && parsed.cabinet.length === 6 ? parsed.cabinet : [...DEFAULT_STATE.cabinet],
+              visitorBonds: { ...DEFAULT_STATE.visitorBonds, ...(parsed.visitorBonds || {}) }
+            };
+            return;
+          } catch (e) {}
+        }
+        this.state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        this.state.lastVisitDate = getTodayStr();
+        this.state.activeVisitor = this.buildVisitorOffer('theo', 'w1_t1_watch', false);
+        this.save();
+      },
+
+      save() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      },
+
+      /* 每日耐心跨日檢查：未完成的訪客絕不跑掉，新的一天恢復換客次數與額度 */
+      checkDailyRollover() {
+        const today = getTodayStr();
+        if (this.state.lastVisitDate !== today) {
+          this.state.lastVisitDate = today;
+          this.state.dailyRefreshUsed = false;
+          if (this.state.dailyQuotaUsed || !this.state.activeVisitor) {
+            this.state.dailyQuotaUsed = false;
+            this.spawnVisitor(null, false);
+          }
+          this.save();
+        }
+      },
+
+      /* 外部主程式可呼叫的事件連動 API */
+      onMainTaskCompleted(count = 1) {
+        const prevSteps = Math.floor(this.state.expeditionTasks / 3);
+        this.state.expeditionTasks = Math.min(15, this.state.expeditionTasks + count);
+        const newSteps = Math.floor(this.state.expeditionTasks / 3);
+        if (newSteps > prevSteps && newSteps === 5) {
+          this.state.visitorBells += 1;
+        }
+        this.save();
+        this.renderAll();
+      },
+
+      onMainChapterCompleted() {
+        this.state.vouchers += 1;
+        this.state.visitorBells += 1;
+        this.save();
+        this.renderAll();
+      },
+
+      onMediaLogged() {
+        this.state.visitorBells += 1;
+        if (!this.state.activeVisitor && !this.state.dailyQuotaUsed) {
+          this.spawnVisitor('vera', false);
+        }
+        this.save();
+        this.renderAll();
+      },
+
+      /* 常客關係工具 */
+      getBondCount(visitorId) {
+        return this.state.visitorBonds[visitorId] || 0;
+      },
+
+      getBondTier(visitorId) {
+        const cnt = this.getBondCount(visitorId);
+        let tier = BOND_TIERS[0];
+        for (let i = 0; i < BOND_TIERS.length; i++) {
+          if (cnt >= BOND_TIERS[i].min) tier = BOND_TIERS[i];
+        }
+        return tier;
+      },
+
+      hasKeepsake(visitorId) {
+        return this.getBondCount(visitorId) >= 10;
+      },
+
+      calcPrestige() {
+        let total = this.state.shopLv * 100;
+        Object.values(this.state.facilities).forEach(lv => total += (lv - 1) * 45);
+        VISITORS.forEach(v => {
+          total += this.getBondTier(v.id).lv * 25;
+        });
+        this.state.cabinet.forEach(rid => {
+          if (!rid) return;
+          const r = RELICS.find(x => x.id === rid);
+          const o = this.state.owned[rid];
+          if (r && o && o.restored) {
+            total += r.prestige + (o.gildLv || 0) * 35;
+          }
+        });
+        return total;
+      },
+
+      getShopTitle(prestige) {
+        if (prestige >= 950) return '傳奇秘寶總工坊';
+        if (prestige >= 580) return '王都知名博物閣';
+        if (prestige >= 280) return '霧港人氣古董舖';
+        return '巷弄古物小鋪';
+      },
+
+      getTierStyle(tier) {
+        if (tier === 3) return { label: '傳世', bg: 'bg-[#FAF5EB]', border: 'border-[#B88934]', badge: 'bg-[#9E4237] text-white' };
+        if (tier === 2) return { label: '珍品', bg: 'bg-[#FAF5EB]', border: 'border-[#D9C398]', badge: 'bg-[#B88934] text-white' };
+        return { label: '凡品', bg: 'bg-white', border: 'border-[#DDD4C5]', badge: 'bg-[#4A3728] text-white' };
+      },
+
+      getRestoreCosts(relic) {
+        const benchDiscount = 1 - (this.state.facilities.bench - 1) * 0.15;
+        const theoBonus = this.hasKeepsake('theo') ? 0.9 : 1;
+        return {
+          gold: Math.max(10, Math.round(relic.restoreGold * benchDiscount * theoBonus)),
+          dust: Math.max(5, Math.round(relic.restoreDust * benchDiscount))
+        };
+      },
+
+      switchSubTab(tab) {
+        this.currentSubTab = tab;
+        ['explore', 'codex', 'upgrade'].forEach(t => {
+          document.getElementById(`subtab-${t}`).classList.toggle('hidden', t !== tab);
+        });
+        this.renderAll();
+      },
+
+      setCodexFilter(filter) {
+        this.codexFilter = filter;
+        this.renderCodex();
+      },
+
+      isVisitorFulfillable() {
+        const av = this.state.activeVisitor;
+        if (!av) return false;
+        const rec = this.state.owned[av.relicId];
+        return Boolean(rec && rec.restored);
+      },
+
+      renderAll() {
+        document.getElementById('ui-gold').textContent = GUILD_BRIDGE.getGold().toLocaleString();
+        document.getElementById('ui-dust').textContent = this.state.dust;
+        document.getElementById('ui-bells').textContent = this.state.visitorBells;
+
+        const prestige = this.calcPrestige();
+        document.getElementById('ui-prestige').textContent = prestige;
+        document.getElementById('ui-shop-title').textContent = this.getShopTitle(prestige);
+
+        const notes = GUILD_BRIDGE.getNotesCount();
+        const scholarEl = document.getElementById('ui-scholar-badge');
+        if (notes >= 5) {
+          scholarEl.textContent = '學者鑑定線索：已啟用';
+          scholarEl.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#EAF2EE] text-[#1B4D3E] font-bold border border-[#1B4D3E]';
+        } else {
+          scholarEl.textContent = `筆記滿 5 篇啟用鑑定提示 (${notes}/5)`;
+          scholarEl.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#F6F2EA] text-[#7A6858] border border-[#DDD4C5]';
+        }
+
+        const hasVisitor = Boolean(this.state.activeVisitor);
+        const canFulfill = this.isVisitorFulfillable();
+        document.getElementById('bell-notify-dot').classList.toggle('hidden', !hasVisitor);
+        document.getElementById('subtab-visitor-dot').classList.toggle('hidden', !canFulfill);
+
+        const vCard = document.getElementById('voucher-card');
+        if (this.state.vouchers > 0) {
+          vCard.classList.remove('hidden');
+          document.getElementById('ui-voucher-count').textContent = this.state.vouchers;
+        } else {
+          vCard.classList.add('hidden');
+        }
+
+        ['explore', 'codex', 'upgrade'].forEach(t => {
+          const btn = document.getElementById(`subtab-btn-${t}`);
+          btn.className = t === this.currentSubTab
+            ? 'py-2 text-xs font-bold rounded-lg bg-[#1B4D3E] text-[#FAF5EB] relative'
+            : 'py-2 text-xs font-bold rounded-lg text-[#4A3728] bg-transparent relative';
+        });
+
+        this.renderShopStage();
+        this.renderExpedition();
+        this.renderWorkbench();
+        this.renderChestShop();
+        this.renderCodex();
+        this.renderUpgradeAndVisitors();
+      },
+
+      renderShopStage() {
+        const shopInfo = SHOP_LEVELS.find(s => s.lv === this.state.shopLv) || SHOP_LEVELS[0];
+        const bgEl = document.getElementById('shop-bg-img');
+        if (!bgEl.getAttribute('src').endsWith(shopInfo.img)) {
+          bgEl.src = shopInfo.img;
+        }
+
+        const layer = document.getElementById('cabinet-slots-layer');
+        layer.innerHTML = CABINET_SLOT_POSITIONS.map(slot => {
+          if (this.state.shopLv < slot.unlockLv) return '';
+          const rid = this.state.cabinet[slot.index];
+          const relic = rid ? RELICS.find(r => r.id === rid) : null;
+          const owned = rid ? this.state.owned[rid] : null;
+          const inner = relic && owned
+            ? `<img src="${relic.img}" alt="${relic.name}" class="${owned.gildLv >= 3 ? 'scale-105' : ''}" />`
+            : `<div class="slot-empty-dot" title="擺放古物"><i class="fa-solid fa-plus"></i></div>`;
+
+          return `<div class="cabinet-slot" style="left:${slot.left}; top:${slot.top}; width:${slot.width}; height:${slot.height};" onclick="WorkshopApp.openSlotPicker(${slot.index})" title="${slot.label}">${inner}</div>`;
+        }).join('');
+      },
+
+      renderExpedition() {
+        const steps = Math.min(5, Math.floor(this.state.expeditionTasks / 3));
+        const rem = steps >= 5 ? 0 : (3 - (this.state.expeditionTasks % 3));
+        document.getElementById('ui-expedition-subtext').textContent = steps >= 5
+          ? '探勘隊已滿載而歸！可免費領取「旅人舊行囊」'
+          : `目前進度：${steps} / 5 步（再完成 ${rem} 項任務前進 1 步）`;
+
+        let dotsHtml = '';
+        for (let i = 1; i <= 5; i++) {
+          const done = i <= steps;
+          const cls = done ? 'bg-[#1B4D3E] border-[#1B4D3E] text-white' : 'bg-white border-[#D9C398] text-[#B88934]';
+          const content = done ? '<i class="fa-solid fa-check"></i>' : String(i);
+          dotsHtml += `<div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold border-2 ${cls}">${content}</div>`;
+          if (i < 5) {
+            const lineCls = i < steps ? 'bg-[#1B4D3E]' : 'bg-[#E6DEC8]';
+            dotsHtml += `<div class="flex-1 h-1 mx-1 rounded ${lineCls}"></div>`;
+          }
+        }
+        document.getElementById('ui-expedition-dots').innerHTML = dotsHtml;
+
+        const btn = document.getElementById('btn-claim-expedition');
+        if (steps >= 5) {
+          btn.disabled = false;
+          btn.textContent = '免費開啟「旅人舊行囊」';
+          btn.className = 'w-full py-2.5 rounded-lg text-xs font-bold btn-brass';
+        } else {
+          btn.disabled = true;
+          btn.textContent = `探勘隊行進中（${steps} / 5 步）`;
+          btn.className = 'w-full py-2.5 rounded-lg text-xs font-bold btn-emerald';
+        }
+      },
+
+      claimExpeditionChest() {
+        if (Math.floor(this.state.expeditionTasks / 3) < 5) return;
+        this.state.expeditionTasks = 0;
+        this.save();
+        this.openChestModal('t1', true);
+      },
+
+      renderWorkbench() {
+        const damagedIds = Object.keys(this.state.owned).filter(id => !this.state.owned[id].restored);
+        if (!this.state.workbenchRelicId || !this.state.owned[this.state.workbenchRelicId] || this.state.owned[this.state.workbenchRelicId].restored) {
+          this.state.workbenchRelicId = damagedIds[0] || null;
+        }
+
+        const seal = document.getElementById('workbench-seal');
+        const body = document.getElementById('workbench-body');
+
+        if (!this.state.workbenchRelicId) {
+          seal.textContent = '已清台';
+          body.innerHTML = `<div class="text-center py-3 space-y-1"><p class="text-xs font-bold text-[#4A3728]">目前所有收藏皆已修復完成！</p><p class="text-[11px] text-[#7A6858]">前往下方市集開箱或等待探勘隊帶回新古物吧。</p></div>`;
+          return;
+        }
+
+        const relic = RELICS.find(r => r.id === this.state.workbenchRelicId);
+        const rec = this.state.owned[relic.id];
+        const pct = Math.round((rec.progress / relic.restoreSteps) * 100);
+        const costs = this.getRestoreCosts(relic);
+        seal.textContent = '修復中';
+
+        let switcherHtml = '';
+        if (damagedIds.length > 1) {
+          const pills = damagedIds.map(id => {
+            const r = RELICS.find(x => x.id === id);
+            const activeCls = id === relic.id ? 'bg-[#1B4D3E] text-white border-[#1B4D3E]' : 'bg-white text-[#4A3728] border-[#DDD4C5]';
+            return `<button onclick="WorkshopApp.selectWorkbench('${id}')" class="px-2 py-0.5 rounded text-[11px] shrink-0 border ${activeCls}">${r.name}</button>`;
+          }).join('');
+          switcherHtml = `<div class="flex items-center gap-1.5 pt-1 overflow-x-auto no-scrollbar"><span class="text-[11px] text-[#7A6858] shrink-0">待修 (${damagedIds.length})：</span>${pills}</div>`;
+        }
+
+        body.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-20 h-20 rounded-xl bg-white border border-[#D9C398] p-1.5 flex items-center justify-center shrink-0">
+              <img src="${relic.img}" alt="${relic.name}" class="w-full h-full object-contain relic-damaged" />
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <p class="text-sm font-bold text-[#38291F] truncate">${relic.name}</p>
+                <span class="text-[11px] font-bold text-[#1B4D3E]">${pct}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-[#E7DFD1] rounded-full overflow-hidden border border-[#D9C398]">
+                <div class="h-full bg-[#1B4D3E] transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+              <p class="text-[11px] text-[#7A6858]">修復工序：${rec.progress} / ${relic.restoreSteps} 階</p>
+              <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                <button onclick="WorkshopApp.restoreStep('gold')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold btn-emerald">
+                  <i class="fa-solid fa-coins mr-1 text-[#E5C88B]"></i>${costs.gold} G 修復
+                </button>
+                <button onclick="WorkshopApp.restoreStep('dust')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold btn-brass">
+                  <i class="fa-solid fa-sparkles mr-1"></i>${costs.dust} 金粉
+                </button>
+              </div>
+            </div>
+          </div>
+          ${switcherHtml}
+        `;
+      },
+
+      selectWorkbench(relicId) {
+        this.state.workbenchRelicId = relicId;
+        this.save();
+        this.renderWorkbench();
+      },
+
+      restoreStep(mode) {
+        const rid = this.state.workbenchRelicId;
+        if (!rid) return;
+        const relic = RELICS.find(r => r.id === rid);
+        const rec = this.state.owned[rid];
+        const costs = this.getRestoreCosts(relic);
+
+        if (mode === 'gold') {
+          if (!GUILD_BRIDGE.spendGold(costs.gold)) {
+            this.toast('金幣不足，完成現實任務再來修復吧！');
+            return;
+          }
+        } else {
+          if (this.state.dust < costs.dust) {
+            this.toast('修復金粉不足，開箱重複古物或奉茶互動即可獲得');
+            return;
+          }
+          this.state.dust -= costs.dust;
+        }
+
+        rec.progress += 1;
+        if (rec.progress >= relic.restoreSteps) {
+          rec.restored = true;
+          this.save();
+          this.renderAll();
+          this.openRestoreCompleteModal(relic);
+        } else {
+          this.save();
+          this.renderAll();
+          this.toast(`工序完成！${relic.name} 恢復了部分光澤`);
+        }
+      },
+
+      renderChestShop() {
+        document.getElementById('chest-shop-grid').innerHTML = CHESTS.map(c => `
+          <button onclick="WorkshopApp.buyChest('${c.id}')" class="flex flex-col items-center p-2.5 rounded-xl bg-[#FAF5EB] border border-[#D9C398] active:scale-95 transition-transform text-center">
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#DDD4C5] text-[#4A3728] font-bold mb-1">${c.badge}</span>
+            <img src="${c.img}" alt="${c.name}" loading="lazy" class="w-16 h-16 object-contain my-0.5" />
+            <span class="text-xs font-bold text-[#38291F] mt-1">${c.name}</span>
+            <span class="mt-1.5 w-full py-1 rounded-md text-[11px] font-bold bg-[#1B4D3E] text-[#FAF5EB]">${c.price} G</span>
+          </button>
+        `).join('');
+      },
+
+      buyChest(chestId) {
+        const chest = CHESTS.find(c => c.id === chestId);
+        if (!chest) return;
+        if (!GUILD_BRIDGE.spendGold(chest.price)) {
+          this.toast(`需要 ${chest.price} G，先去完成幾項自律任務吧！`);
+          return;
+        }
+        this.openChestModal(chestId, false);
+      },
+
+      redeemLegendaryVoucher() {
+        if (this.state.vouchers <= 0) return;
+        this.state.vouchers -= 1;
+        const t3 = RELICS.filter(r => r.tier === 3);
+        const unownedT3 = t3.filter(r => !this.state.owned[r.id]);
+        const pool = unownedT3.length > 0 ? unownedT3 : t3;
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        this.save();
+        this.openAppraisalFlow(picked, '傳世古物委任狀');
+      },
+
+      rollRelicFromChest(chest) {
+        const roll = Math.random() * 100;
+        let tier = 1;
+        if (roll < chest.weights[3]) tier = 3;
+        else if (roll < chest.weights[3] + chest.weights[2]) tier = 2;
+        const pool = RELICS.filter(r => r.tier === tier);
+        const unowned = pool.filter(r => !this.state.owned[r.id]);
+        if (unowned.length > 0 && Math.random() < 0.72) {
+          return unowned[Math.floor(Math.random() * unowned.length)];
+        }
+        return pool[Math.floor(Math.random() * pool.length)];
+      },
+
+      openChestModal(chestId, isFree) {
+        const chest = CHESTS.find(c => c.id === chestId);
+        const relic = this.rollRelicFromChest(chest);
+        this.openAppraisalFlow(relic, isFree ? '探勘免費行囊' : chest.name);
+      },
+
+      openAppraisalFlow(relic, sourceLabel) {
+        const isDuplicate = Boolean(this.state.owned[relic.id]);
+        const tStyle = this.getTierStyle(relic.tier);
+        const hasScholarHint = GUILD_BRIDGE.getNotesCount() >= 5;
+
+        this.showModal(`
+          <div class="text-center space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#7A6858]">來源：${sourceLabel}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${tStyle.badge}">${tStyle.label}氣息</span>
+            </div>
+            <h3 class="text-base font-bold text-[#38291F]">發現蒙塵古物！</h3>
+            <div class="w-44 h-44 mx-auto rounded-2xl bg-white border border-[#D9C398] p-3 flex items-center justify-center">
+              <img id="wipe-relic-img" src="${relic.img}" alt="蒙塵古物" class="w-full h-full object-contain relic-silhouette" />
+            </div>
+            <p class="text-xs text-[#7A6858]">古物表面覆滿霧港歲月塵埃，點擊下方布巾輕輕擦拭。</p>
+            <button id="btn-wipe-dust" class="w-full py-2.5 rounded-xl text-sm font-bold btn-emerald">
+              <i class="fa-solid fa-wand-sparkles mr-1.5"></i>擦拭除塵・展開鑑定
+            </button>
+          </div>
+        `);
+
+        document.getElementById('btn-wipe-dust').onclick = () => {
+          const img = document.getElementById('wipe-relic-img');
+          img.classList.remove('relic-silhouette');
+          img.classList.add('relic-restored');
+          setTimeout(() => this.renderQuizStep(relic, isDuplicate, hasScholarHint), 450);
+        };
+      },
+
+      renderQuizStep(relic, isDuplicate, hasScholarHint) {
+        const tStyle = this.getTierStyle(relic.tier);
+        const indexed = relic.quiz.options.map((text, i) => ({ text, isAns: i === relic.quiz.ans }));
+        for (let i = indexed.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+        }
+
+        const optsHtml = indexed.map((opt, idx) => {
+          const highlightCls = hasScholarHint && opt.isAns
+            ? 'border-[#1B4D3E] text-[#1B4D3E] font-bold'
+            : 'border-[#DDD4C5] text-[#38291F]';
+          const hintBadge = hasScholarHint && opt.isAns
+            ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-[#EAF2EE] text-[#1B4D3E]">筆記線索</span>'
+            : '';
+          return `<button onclick="WorkshopApp.finishAppraisal('${relic.id}', ${opt.isAns}, ${isDuplicate})" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium bg-white border ${highlightCls} active:bg-[#EAF2EE]">${idx + 1}. ${opt.text}${hintBadge}</button>`;
+        }).join('');
+
+        this.showModal(`
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${tStyle.badge}">${tStyle.label}</span>
+              <span class="text-xs font-bold text-[#1B4D3E]">${isDuplicate ? '已收錄藏品（將轉化金粉）' : '全新發現！'}</span>
+            </div>
+            <div class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-[#DDD4C5]">
+              <img src="${relic.img}" alt="${relic.name}" class="w-16 h-16 object-contain shrink-0" />
+              <div>
+                <h3 class="text-sm font-bold text-[#38291F]">${relic.name}</h3>
+                <p class="text-[11px] text-[#7A6858] mt-0.5">答對鑑定考題可獲額外賞金；答錯零懲罰，古物依然歸你！</p>
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#FAF5EB] border border-[#D9C398] space-y-2">
+              <p class="text-xs font-bold text-[#38291F]"><i class="fa-solid fa-magnifying-glass text-[#B88934] mr-1"></i>${relic.quiz.q}</p>
+              <div class="space-y-1.5">${optsHtml}</div>
+            </div>
+          </div>
+        `);
+      },
+
+      finishAppraisal(relicId, isCorrect, isDuplicate) {
+        const relic = RELICS.find(r => r.id === relicId);
+        const arthurBonus = this.hasKeepsake('arthur') ? 20 : 0;
+        const bonusGold = isCorrect ? (30 + this.state.facilities.desk * 25 + arthurBonus) : 0;
+        let resultMsg = '';
+
+        if (isDuplicate) {
+          const veraBonus = this.hasKeepsake('vera') ? 5 : 0;
+          const dustGain = relic.tier * 18 + (isCorrect ? 8 : 0) + veraBonus;
+          const rebateGold = relic.tier * 25;
+          this.state.owned[relicId].count += 1;
+          this.state.dust += dustGain;
+          GUILD_BRIDGE.addGold(rebateGold + bonusGold);
+          resultMsg = `重複藏品已轉化為 <strong>+${dustGain} 修復金粉</strong> 與 <strong>+${rebateGold + bonusGold} G</strong>！`;
+        } else {
+          this.state.owned[relicId] = { count: 1, progress: 0, restored: false, gildLv: 0 };
+          this.state.workbenchRelicId = relicId;
+          if (bonusGold > 0) GUILD_BRIDGE.addGold(bonusGold);
+          resultMsg = `已收入工坊並排入「修復工作台」${bonusGold > 0 ? `，鑑定賞金 <strong>+${bonusGold} G</strong>` : ''}！`;
+        }
+
+        this.save();
+        this.renderAll();
+
+        this.showModal(`
+          <div class="text-center space-y-3">
+            <div class="flex justify-center"><span class="seal-stamp">${isCorrect ? '精準鑑定' : '鑑定完成'}</span></div>
+            <img src="${relic.img}" alt="${relic.name}" class="w-32 h-32 mx-auto object-contain" />
+            <h3 class="text-base font-bold text-[#38291F]">${relic.name}</h3>
+            <p class="text-xs text-[#4A3728] leading-relaxed bg-white p-3 rounded-xl border border-[#DDD4C5] text-left">${relic.lore}</p>
+            <p class="text-xs text-[#1B4D3E]">${resultMsg}</p>
+            <button onclick="WorkshopApp.closeModal()" class="w-full py-2.5 rounded-xl text-sm font-bold btn-emerald">收入手帳</button>
+          </div>
+        `);
+      },
+
+      openRestoreCompleteModal(relic) {
+        this.showModal(`
+          <div class="text-center space-y-3">
+            <span class="seal-stamp">修復完成</span>
+            <div class="w-36 h-36 mx-auto rounded-2xl bg-[#FAF5EB] border-2 border-[#B88934] p-2 flex items-center justify-center">
+              <img src="${relic.img}" alt="${relic.name}" class="w-full h-full object-contain" />
+            </div>
+            <h3 class="text-base font-bold text-[#38291F]">${relic.name} 煥然一新！</h3>
+            <p class="text-xs text-[#7A6858]">現在可以將它擺上霧港本舖的中央展示櫃，提升店鋪名聲囉！</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="WorkshopApp.closeModal()" class="py-2.5 rounded-xl text-xs font-bold bg-white border border-[#DDD4C5] text-[#4A3728]">稍後再擺</button>
+              <button onclick="WorkshopApp.quickPlaceOnCabinet('${relic.id}')" class="py-2.5 rounded-xl text-xs font-bold btn-emerald">一鍵擺上展示櫃</button>
+            </div>
+          </div>
+        `);
+      },
+
+      quickPlaceOnCabinet(relicId) {
+        const unlockedSlots = CABINET_SLOT_POSITIONS.filter(s => this.state.shopLv >= s.unlockLv);
+        if (this.state.cabinet.indexOf(relicId) !== -1) {
+          this.closeModal();
+          this.toast('這件藏品已經在展示櫃上囉！');
+          return;
+        }
+        const emptySlot = unlockedSlots.find(s => !this.state.cabinet[s.index]);
+        if (emptySlot) {
+          this.state.cabinet[emptySlot.index] = relicId;
+          this.save();
+          this.renderAll();
+          this.closeModal();
+          this.toast(`已將藏品陳列於「${emptySlot.label}」`);
+        } else {
+          this.closeModal();
+          this.openSlotPicker(unlockedSlots[0].index);
+          this.toast('目前展示櫃已滿，請點選想替換的位置');
+        }
+      },
+
+      /* 藏品圖鑑 */
+      renderCodex() {
+        const ownedCount = Object.keys(this.state.owned).length;
+        const restoredCount = Object.values(this.state.owned).filter(o => o.restored).length;
+        document.getElementById('ui-codex-owned').textContent = ownedCount;
+        document.getElementById('ui-codex-total').textContent = RELICS.length;
+        document.getElementById('ui-codex-restored-note').textContent = `（已修復 ${restoredCount} 件）`;
+
+        document.querySelectorAll('.codex-filter-btn').forEach(btn => {
+          const active = btn.dataset.filter === this.codexFilter;
+          btn.className = active
+            ? 'codex-filter-btn px-2 py-1 text-xs font-bold rounded-md bg-[#1B4D3E] text-white'
+            : 'codex-filter-btn px-2 py-1 text-xs font-bold rounded-md bg-[#F6F2EA] text-[#4A3728] border border-[#DDD4C5]';
+        });
+
+        const list = this.codexFilter === 'all' ? RELICS : RELICS.filter(r => String(r.tier) === this.codexFilter);
+        document.getElementById('codex-grid').innerHTML = list.map(r => {
+          const rec = this.state.owned[r.id];
+          const tStyle = this.getTierStyle(r.tier);
+          const onCabinet = this.state.cabinet.includes(r.id);
+
+          let imgClass = 'relic-silhouette';
+          let statusBadge = '';
+          if (rec) {
+            imgClass = rec.restored ? 'relic-restored' : 'relic-damaged';
+            if (!rec.restored) statusBadge = '<span class="absolute top-1.5 right-1.5 text-[9px] px-1.5 py-0.5 rounded bg-[#9E4237] text-white font-bold">待修</span>';
+            else if (onCabinet) statusBadge = '<span class="absolute top-1.5 right-1.5 text-[9px] px-1.5 py-0.5 rounded bg-[#1B4D3E] text-white font-bold">展示中</span>';
+          }
+
+          const cardFrame = rec && rec.gildLv > 0 ? 'border-2 border-[#B88934] bg-[#FAF5EB]' : `${tStyle.border} ${tStyle.bg}`;
+          const stars = rec && rec.gildLv > 0 ? `<div class="text-[9px] text-[#B88934] mt-0.5">${'★'.repeat(rec.gildLv)}</div>` : '';
+
+          return `
+            <button onclick="WorkshopApp.openRelicDetail('${r.id}')" class="relative flex flex-col items-center p-2 rounded-xl border ${cardFrame} text-center active:scale-95 transition-transform">
+              ${statusBadge}
+              <span class="self-start text-[9px] px-1.5 py-0.5 rounded font-bold ${tStyle.badge}">${tStyle.label}</span>
+              <img src="${r.img}" alt="${rec ? r.name : '未收錄古物'}" loading="lazy" class="w-16 h-16 object-contain my-1 ${imgClass}" />
+              <p class="text-[11px] font-bold text-[#38291F] leading-tight line-clamp-1">${rec ? r.name : '？？？'}</p>
+              ${stars}
+            </button>
+          `;
+        }).join('');
+      },
+
+      openRelicDetail(relicId) {
+        const relic = RELICS.find(r => r.id === relicId);
+        const rec = this.state.owned[relicId];
+        const tStyle = this.getTierStyle(relic.tier);
+
+        if (!rec) {
+          this.showModal(`
+            <div class="text-center space-y-3">
+              <span class="px-2 py-0.5 rounded text-xs font-bold ${tStyle.badge}">${tStyle.label} · 未收錄</span>
+              <img src="${relic.img}" alt="未知藏品" class="w-32 h-32 mx-auto object-contain relic-silhouette" />
+              <h3 class="text-base font-bold text-[#38291F]">尚未發現的霧港古物</h3>
+              <p class="text-xs text-[#7A6858]">透過公會探勘尋寶隊或行商市集寶匣，就有機會將它收入圖鑑！</p>
+              <button onclick="WorkshopApp.closeModal()" class="w-full py-2 rounded-xl text-xs font-bold btn-emerald">知道了</button>
+            </div>
+          `);
+          return;
+        }
+
+        const onSlotIdx = this.state.cabinet.indexOf(relicId);
+        const gildCost = (rec.gildLv + 1) * 25;
+        let actionHtml = '';
+
+        if (!rec.restored) {
+          actionHtml = `<button onclick="WorkshopApp.goToRestore('${relic.id}')" class="w-full py-2.5 rounded-xl text-xs font-bold btn-brass">前往工作台進行修復（${rec.progress}/${relic.restoreSteps}）</button>`;
+        } else {
+          const leftBtn = onSlotIdx !== -1
+            ? `<button onclick="WorkshopApp.removeFromCabinet(${onSlotIdx})" class="py-2.5 rounded-xl text-xs font-bold bg-white border border-[#9E4237] text-[#9E4237]">從展示櫃撤下</button>`
+            : `<button onclick="WorkshopApp.quickPlaceOnCabinet('${relic.id}')" class="py-2.5 rounded-xl text-xs font-bold btn-emerald">擺上展示櫃</button>`;
+          const rightBtn = rec.gildLv < 3
+            ? `<button onclick="WorkshopApp.gildRelic('${relic.id}')" class="py-2.5 rounded-xl text-xs font-bold btn-brass"><i class="fa-solid fa-sparkles mr-1"></i>${gildCost} 金粉鍍金</button>`
+            : `<button disabled class="py-2.5 rounded-xl text-xs font-bold bg-[#EAF2EE] text-[#1B4D3E] border border-[#1B4D3E]">已達傳世滿星</button>`;
+          actionHtml = `<div class="grid grid-cols-2 gap-2">${leftBtn}${rightBtn}</div>`;
+        }
+
+        this.showModal(`
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-xs font-bold ${tStyle.badge}">${tStyle.label}</span>
+                <span class="text-xs font-bold text-[#B88934]">${rec.gildLv > 0 ? '★'.repeat(rec.gildLv) + ' 鍍金典藏' : '一般狀態'}</span>
+              </div>
+              <button onclick="WorkshopApp.closeModal()" class="text-[#7A6858] px-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="w-36 h-36 mx-auto rounded-2xl bg-white border ${rec.gildLv > 0 ? 'border-2 border-[#B88934]' : 'border-[#DDD4C5]'} p-2 flex items-center justify-center">
+              <img src="${relic.img}" alt="${relic.name}" class="w-full h-full object-contain ${rec.restored ? 'relic-restored' : 'relic-damaged'}" />
+            </div>
+            <div class="text-center">
+              <h3 class="text-base font-bold text-[#38291F]">${relic.name}</h3>
+              <p class="text-[11px] text-[#7A6858] mt-0.5">陳列名聲：+${relic.prestige + rec.gildLv * 35} · 累計尋獲 ${rec.count} 次</p>
+            </div>
+            <p class="text-xs text-[#4A3728] leading-relaxed bg-white p-3 rounded-xl border border-[#DDD4C5]">${relic.lore}</p>
+            ${actionHtml}
+          </div>
+        `);
+      },
+
+      goToRestore(relicId) {
+        this.state.workbenchRelicId = relicId;
+        this.save();
+        this.closeModal();
+        this.switchSubTab('explore');
+      },
+
+      gildRelic(relicId) {
+        const rec = this.state.owned[relicId];
+        if (!rec || !rec.restored || rec.gildLv >= 3) return;
+        const cost = (rec.gildLv + 1) * 25;
+        if (this.state.dust < cost) {
+          this.toast(`需要 ${cost} 修復金粉才能拋光鍍金`);
+          return;
+        }
+        this.state.dust -= cost;
+        rec.gildLv += 1;
+        this.save();
+        this.renderAll();
+        this.openRelicDetail(relicId);
+        this.toast(`鍍金成功！升至 ${rec.gildLv} 星傳世典藏`);
+      },
+
+      openSlotPicker(slotIndex) {
+        const slot = CABINET_SLOT_POSITIONS[slotIndex];
+        const currentRid = this.state.cabinet[slotIndex];
+        const restoredList = RELICS.filter(r => this.state.owned[r.id] && this.state.owned[r.id].restored);
+
+        let listHtml = '<p class="text-xs text-[#7A6858] text-center py-6">目前還沒有「已修復」的藏品，先在工作台修復一件再來擺放吧！</p>';
+        if (restoredList.length > 0) {
+          const cards = restoredList.map(r => {
+            const isHere = currentRid === r.id;
+            const usedElsewhere = !isHere && this.state.cabinet.includes(r.id);
+            const cls = isHere ? 'bg-[#EAF2EE] border-2 border-[#1B4D3E]' : 'bg-white border-[#DDD4C5]';
+            const tag = isHere ? '目前位置' : (usedElsewhere ? '移至此格' : '擺上櫃位');
+            return `<button onclick="WorkshopApp.assignSlot(${slotIndex}, '${r.id}')" class="p-2 rounded-xl border text-center flex flex-col items-center ${cls}"><img src="${r.img}" alt="${r.name}" class="w-12 h-12 object-contain" /><span class="text-[10px] font-bold text-[#38291F] mt-1 line-clamp-1">${r.name}</span><span class="text-[9px] text-[#7A6858]">${tag}</span></button>`;
+          }).join('');
+          listHtml = `<div class="grid grid-cols-3 gap-2 max-h-72 overflow-y-auto">${cards}</div>`;
+        }
+
+        const clearBtn = currentRid
+          ? `<button onclick="WorkshopApp.removeFromCabinet(${slotIndex})" class="w-full py-2 rounded-xl text-xs font-bold bg-white border border-[#9E4237] text-[#9E4237]">清空此陳列格</button>`
+          : '';
+
+        this.showModal(`
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#38291F]">選擇陳列古物（${slot.label}）</h3>
+              <button onclick="WorkshopApp.closeModal()" class="text-[#7A6858] px-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            ${listHtml}
+            ${clearBtn}
+          </div>
+        `);
+      },
+
+      assignSlot(slotIndex, relicId) {
+        const oldIdx = this.state.cabinet.indexOf(relicId);
+        if (oldIdx !== -1) this.state.cabinet[oldIdx] = null;
+        this.state.cabinet[slotIndex] = relicId;
+        this.save();
+        this.renderAll();
+        this.closeModal();
+        this.toast('展示櫃陳列已更新！');
+      },
+
+      removeFromCabinet(slotIndex) {
+        this.state.cabinet[slotIndex] = null;
+        this.save();
+        this.renderAll();
+        this.closeModal();
+        this.toast('已將藏品收回圖鑑庫房');
+      },
+
+      openCabinetHelp() {
+        this.toast('直接點擊上方店景中央的展示櫃格子，就能自由更換藏品！');
+      },
+
+      /* =====================================================================
+         方案 A ＋ 3 項優化（換客保底、奉茶閒聊、隨機來訪小情境 ×1.5 加碼）
+         ===================================================================== */
+      buildVisitorOffer(visitorId, relicId, forceNoBonus = false) {
+        const v = VISITORS.find(x => x.id === visitorId) || VISITORS[0];
+        const relic = RELICS.find(r => r.id === relicId) || RELICS[0];
+        const scenario = forceNoBonus
+          ? v.scenarios[0]
+          : v.scenarios[Math.floor(Math.random() * v.scenarios.length)];
+
+        const signMult = 1 + (this.state.facilities.sign - 1) * 0.2;
+        const bondMult = this.getBondTier(v.id).lv >= 2 ? 1.15 : 1;
+        const ayueMult = this.hasKeepsake('ayue') ? 1.1 : 1;
+        const moodMult = scenario.bonus ? 1.5 : 1;
+
+        return {
+          visitorId: v.id,
+          relicId: relic.id,
+          scenarioTag: scenario.tag,
+          isMoodBonus: scenario.bonus,
+          rewardGold: Math.round((90 + relic.tier * 65) * signMult * bondMult * ayueMult * moodMult),
+          rewardDust: Math.round((12 + relic.tier * 8) * moodMult)
+        };
+      },
+
+      spawnVisitor(forceVisitorId = null, guaranteeRestored = false) {
+        const currentVid = this.state.activeVisitor ? this.state.activeVisitor.visitorId : null;
+        const allRestoredIds = RELICS.filter(r => this.state.owned[r.id] && this.state.owned[r.id].restored).map(r => r.id);
+
+        let chosenVisitor = null;
+        let chosenRelicId = null;
+
+        if (forceVisitorId) {
+          chosenVisitor = VISITORS.find(v => v.id === forceVisitorId);
+        } else if (guaranteeRestored && allRestoredIds.length > 0) {
+          // 防卡死保底：優先找「不同於剛剛」且偏好清單中有已修復古物的訪客
+          const otherCandidates = VISITORS.filter(v => v.id !== currentVid && v.preferred.some(rid => allRestoredIds.includes(rid)));
+          if (otherCandidates.length > 0) {
+            chosenVisitor = otherCandidates[Math.floor(Math.random() * otherCandidates.length)];
+            const matched = chosenVisitor.preferred.filter(rid => allRestoredIds.includes(rid));
+            chosenRelicId = matched[Math.floor(Math.random() * matched.length)];
+          } else {
+            const others = VISITORS.filter(v => v.id !== currentVid);
+            chosenVisitor = others[Math.floor(Math.random() * others.length)] || VISITORS[0];
+            chosenRelicId = allRestoredIds[Math.floor(Math.random() * allRestoredIds.length)];
+          }
+        } else {
+          const poolV = currentVid ? VISITORS.filter(v => v.id !== currentVid) : VISITORS;
+          chosenVisitor = poolV[Math.floor(Math.random() * poolV.length)];
+        }
+
+        if (!chosenRelicId) {
+          const bondLv = this.getBondTier(chosenVisitor.id).lv;
+          const restoredChance = bondLv >= 3 ? 0.9 : 0.75;
+          const prefRestored = chosenVisitor.preferred.filter(id => allRestoredIds.includes(id));
+
+          if (prefRestored.length > 0 && Math.random() < restoredChance) {
+            chosenRelicId = prefRestored[Math.floor(Math.random() * prefRestored.length)];
+          } else if (allRestoredIds.length > 0 && Math.random() < 0.65) {
+            chosenRelicId = allRestoredIds[Math.floor(Math.random() * allRestoredIds.length)];
+          } else {
+            chosenRelicId = chosenVisitor.preferred[Math.floor(Math.random() * chosenVisitor.preferred.length)];
+          }
+        }
+
+        this.state.activeVisitor = this.buildVisitorOffer(chosenVisitor.id, chosenRelicId, false);
+      },
+
+      renderUpgradeAndVisitors() {
+        const vBox = document.getElementById('visitor-note-container');
+
+        if (!this.state.activeVisitor && this.state.dailyQuotaUsed) {
+          const canBell = this.state.visitorBells > 0;
+          vBox.innerHTML = `
+            <div class="bg-white rounded-xl border border-[#D9C398] p-4 text-center space-y-2.5">
+              <div class="w-11 h-11 mx-auto rounded-full bg-[#FAF5EB] border border-[#D9C398] flex items-center justify-center text-[#B88934]">
+                <i class="fa-solid fa-mug-hot text-lg"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-[#38291F]">今日茶歇已圓滿結束</p>
+                <p class="text-[11px] text-[#7A6858] mt-0.5">明天推開霧港本舖的門，就會迎來下一位隨緣老朋友。</p>
+              </div>
+              <button onclick="WorkshopApp.useBellToInvite()" ${canBell ? '' : 'disabled'} class="w-full py-2.5 rounded-xl text-xs font-bold btn-brass">
+                <i class="fa-solid fa-bell mr-1.5"></i>${canBell ? `搖響訪客銅鈴・加邀一位常客（剩餘 ${this.state.visitorBells}）` : '暫無訪客銅鈴（完成書影打卡或探勘滿步獲得）'}
+              </button>
+            </div>
+          `;
+        } else {
+          if (!this.state.activeVisitor) {
+            this.spawnVisitor(null, false);
+            this.save();
+          }
+          const av = this.state.activeVisitor;
+          const visitor = VISITORS.find(v => v.id === av.visitorId);
+          const relic = RELICS.find(r => r.id === av.relicId);
+          const owned = this.state.owned[av.relicId];
+          const ready = Boolean(owned && owned.restored);
+          const tier = this.getBondTier(visitor.id);
+          const greeting = visitor.greetings[tier.lv] || visitor.greetings[0];
+
+          const moodBadge = av.isMoodBonus
+            ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#9E4237] text-white shrink-0">好心情加碼 ×1.5</span>'
+            : '';
+
+          const refreshDisabled = this.state.dailyRefreshUsed;
+          const refreshLabel = refreshDisabled ? '今日已換過客' : '改日再約 (免費 1/1)';
+
+          const actionButtons = ready
+            ? `<div class="grid grid-cols-3 gap-2">
+                 <button onclick="WorkshopApp.passVisitor()" ${refreshDisabled ? 'disabled' : ''} class="py-2 rounded-lg text-[11px] font-bold bg-white border border-[#DDD4C5] text-[#7A6858] disabled:opacity-50">${refreshLabel}</button>
+                 <button onclick="WorkshopApp.fulfillVisitor()" class="col-span-2 py-2 rounded-lg text-xs font-bold btn-emerald">交付鑑定拓印（保留原物）</button>
+               </div>`
+            : `<div class="grid grid-cols-2 gap-2">
+                 <button onclick="WorkshopApp.passVisitor()" ${refreshDisabled ? 'disabled' : ''} class="py-2 rounded-lg text-[11px] font-bold bg-white border border-[#DDD4C5] text-[#4A3728] disabled:opacity-50">${refreshLabel}</button>
+                 <button onclick="WorkshopApp.teaChatVisitor()" class="py-2 rounded-lg text-[11px] font-bold btn-brass"><i class="fa-solid fa-mug-hot mr-1"></i>暫無此物・奉茶</button>
+               </div>`;
+
+          vBox.innerHTML = `
+            <div class="bg-white rounded-xl border border-[#D9C398] p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#EFE8DC]">
+                <span class="text-[11px] font-bold text-[#1B4D3E] truncate"><i class="fa-regular fa-sparkles text-[#B88934] mr-1"></i>${av.scenarioTag}</span>
+                ${moodBadge}
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <img src="${visitor.img}" alt="${visitor.name}" class="w-16 h-16 rounded-xl bg-[#F6F2EA] border border-[#DDD4C5] object-contain shrink-0" />
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="text-xs font-bold text-[#38291F]">${visitor.name}</p>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded border font-bold ${tier.badgeClass}">Lv.${tier.lv} ${tier.label}</span>
+                  </div>
+                  <p class="text-[11px] text-[#4A3728] mt-1 leading-relaxed">「${greeting}」</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#FAF5EB] border border-[#DDD4C5]">
+                <div class="flex items-center gap-2 min-w-0">
+                  <img src="${relic.img}" alt="${relic.name}" class="w-10 h-10 object-contain shrink-0 ${owned ? (owned.restored ? '' : 'relic-damaged') : 'relic-silhouette'}" />
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-[#38291F] truncate">想觀摩：${relic.name}</p>
+                    <p class="text-[10px] ${ready ? 'text-[#1B4D3E] font-bold' : 'text-[#7A6858]'}">
+                      ${ready ? '已修復就緒，可立即拓印！' : (owned ? '已在庫房中，修復完成即可交付' : '尚未收錄，可換客保底或奉茶聊天')}
+                    </p>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-xs font-bold text-[#B88934]">+${av.rewardGold} G</p>
+                  <p class="text-[10px] text-[#7A6858]">+${av.rewardDust} 金粉</p>
+                </div>
+              </div>
+
+              ${actionButtons}
+            </div>
+          `;
+        }
+
+        /* 5 階奇幻常客感謝錄 */
+        const totalBonds = Object.values(this.state.visitorBonds).reduce((a, b) => a + b, 0);
+        document.getElementById('ui-guestbook-count').textContent = `累計結緣 ${totalBonds} 次 · 點擊看手帳`;
+
+        document.getElementById('guestbook-grid').innerHTML = VISITORS.map(v => {
+          const cnt = this.getBondCount(v.id);
+          const tier = this.getBondTier(v.id);
+          const pct = tier.next === null ? 100 : Math.min(100, Math.round(((cnt - tier.min) / (tier.next - tier.min)) * 100));
+          const progressText = tier.next === null ? '已滿等・獲信物' : `${cnt} / ${tier.next}`;
+          const avatarCls = cnt === 0 ? 'opacity-65 grayscale-[40%]' : '';
+          return `
+            <button onclick="WorkshopApp.openVisitorJournal('${v.id}')" class="p-2.5 rounded-xl bg-[#FAF5EB] border border-[#D9C398] text-left space-y-2 active:scale-95 transition-transform">
+              <div class="flex items-center gap-2">
+                <img src="${v.img}" alt="${v.name}" loading="lazy" class="w-11 h-11 object-contain rounded-lg bg-white border border-[#DDD4C5] shrink-0 ${avatarCls}" />
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-bold text-[#38291F] truncate">${v.shortName}</p>
+                  <span class="inline-block mt-0.5 text-[10px] px-1.5 py-0.5 rounded border font-bold ${tier.badgeClass}">${tier.label}</span>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-[10px] text-[#7A6858]">
+                  <span>Lv.${tier.lv}</span>
+                  <span>${progressText}</span>
+                </div>
+                <div class="w-full h-1.5 bg-[#E7DFD1] rounded-full overflow-hidden">
+                  <div class="h-full bg-[#1B4D3E]" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        /* 霧港本舖階段擴建 */
+        document.getElementById('ui-shop-lv-pill').textContent = `Lv.${this.state.shopLv} / 3`;
+        const upBox = document.getElementById('shop-upgrade-container');
+        const nextShop = SHOP_LEVELS.find(s => s.lv === this.state.shopLv + 1);
+        const playerLv = GUILD_BRIDGE.getLevel();
+
+        if (!nextShop) {
+          upBox.innerHTML = `
+            <div class="p-3 rounded-xl bg-[#EAF2EE] border border-[#1B4D3E] text-center space-y-1">
+              <p class="text-xs font-bold text-[#1B4D3E]"><i class="fa-solid fa-crown mr-1"></i>霧港本舖已修繕至最高皇家沙龍規格！</p>
+              <p class="text-[11px] text-[#4A3728]">6 格展示櫃已全數開放，盡情陳列你的傳世收藏吧。</p>
+            </div>
+          `;
+        } else {
+          const lvOk = playerLv >= nextShop.reqPlayerLv;
+          upBox.innerHTML = `
+            <div class="p-3 rounded-xl bg-[#FAF5EB] border border-[#D9C398] space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <p class="text-xs font-bold text-[#38291F]">下一階段：${nextShop.name}</p>
+                <span class="text-[10px] font-bold shrink-0 ${lvOk ? 'text-[#1B4D3E]' : 'text-[#9E4237]'}">需 Lv.${nextShop.reqPlayerLv}（現 Lv.${playerLv}）</span>
+              </div>
+              <p class="text-[11px] text-[#7A6858]">${nextShop.desc}</p>
+              <button onclick="WorkshopApp.upgradeShop()" ${lvOk ? '' : 'disabled'} class="w-full py-2 rounded-lg text-xs font-bold btn-emerald">
+                花費 ${nextShop.costGold} G 升級店鋪外觀與櫃位
+              </button>
+            </div>
+          `;
+        }
+
+        /* 輔助設施 */
+        document.getElementById('facility-list').innerHTML = FACILITIES.map(f => {
+          const lv = this.state.facilities[f.id] || 1;
+          const isMax = lv >= f.maxLv;
+          const cost = isMax ? 0 : f.costs[lv - 1];
+          const rightEl = isMax
+            ? '<span class="text-[10px] font-bold px-2 py-1 rounded bg-[#EAF2EE] text-[#1B4D3E] shrink-0">滿級</span>'
+            : `<button onclick="WorkshopApp.upgradeFacility('${f.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold btn-brass shrink-0">${cost} G</button>`;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F6F2EA] border border-[#DDD4C5]">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-white border border-[#D9C398] flex items-center justify-center text-[#1B4D3E] shrink-0">
+                  <i class="fa-solid ${f.icon}"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-[#38291F]">${f.name} <span class="text-[#B88934]">Lv.${lv}</span></p>
+                  <p class="text-[10px] text-[#7A6858]">${f.desc(lv)}</p>
+                </div>
+              </div>
+              ${rightEl}
+            </div>
+          `;
+        }).join('');
+      },
+
+      fulfillVisitor() {
+        if (!this.isVisitorFulfillable()) return;
+        const av = this.state.activeVisitor;
+        const visitor = VISITORS.find(v => v.id === av.visitorId);
+        const relic = RELICS.find(r => r.id === av.relicId);
+        const oldTier = this.getBondTier(visitor.id);
+
+        GUILD_BRIDGE.addGold(av.rewardGold);
+        this.state.dust += av.rewardDust;
+        this.state.visitorBonds[visitor.id] = (this.state.visitorBonds[visitor.id] || 0) + 1;
+        const newTier = this.getBondTier(visitor.id);
+
+        this.state.activeVisitor = null;
+        this.state.dailyQuotaUsed = true;
+        this.save();
+        this.renderAll();
+
+        const levelUpBanner = newTier.lv > oldTier.lv
+          ? `<div class="p-2.5 rounded-xl bg-[#EAF2EE] border border-[#1B4D3E] text-xs font-bold text-[#1B4D3E]">
+               <i class="fa-solid fa-heart text-[#9E4237] mr-1"></i>關係升等！${visitor.shortName} 成為了「Lv.${newTier.lv} ${newTier.label}」
+               ${newTier.lv === 4 ? `<div class="text-[11px] mt-1 text-[#38291F]">獲得滿等專屬信物【${visitor.keepsake.name}】：${visitor.keepsake.effect}</div>` : ''}
+             </div>`
+          : '';
+
+        this.showModal(`
+          <div class="text-center space-y-3">
+            <span class="seal-stamp">拓印結緣</span>
+            <img src="${visitor.img}" alt="${visitor.name}" class="w-24 h-24 mx-auto object-contain rounded-2xl bg-white border border-[#D9C398]" />
+            <h3 class="text-sm font-bold text-[#38291F]">${visitor.name} 滿意地收下了拓印</h3>
+            ${levelUpBanner}
+            <p class="text-xs text-[#4A3728] leading-relaxed bg-white p-3 rounded-xl border border-[#DDD4C5] text-left">「${visitor.thanks}」</p>
+            <p class="text-xs font-bold text-[#1B4D3E]">獲得賞金 +${av.rewardGold} G、修復金粉 +${av.rewardDust}（${relic.name} 完好留存）</p>
+            <button onclick="WorkshopApp.closeModal()" class="w-full py-2.5 rounded-xl text-xs font-bold btn-emerald">收入感謝錄</button>
+          </div>
+        `);
+      },
+
+      passVisitor() {
+        if (this.state.dailyRefreshUsed) {
+          this.toast('今天的免費換客機會已用完，可以選擇奉茶聊天或明日再約！');
+          return;
+        }
+        this.state.dailyRefreshUsed = true;
+        this.spawnVisitor(null, true);
+        this.save();
+        this.renderAll();
+        this.toast('已換請另一位常客，並優先配對你已修復的藏品！');
+      },
+
+      teaChatVisitor() {
+        const av = this.state.activeVisitor;
+        if (!av) return;
+        const visitor = VISITORS.find(v => v.id === av.visitorId);
+        GUILD_BRIDGE.addGold(20);
+        this.state.dust += 5;
+        this.state.activeVisitor = null;
+        this.state.dailyQuotaUsed = true;
+        this.save();
+        this.renderAll();
+
+        this.showModal(`
+          <div class="text-center space-y-3">
+            <span class="seal-stamp">午後奉茶</span>
+            <img src="${visitor.img}" alt="${visitor.name}" class="w-24 h-24 mx-auto object-contain rounded-2xl bg-white border border-[#D9C398]" />
+            <h3 class="text-sm font-bold text-[#38291F]">與 ${visitor.shortName} 喝了杯暖心熱茶</h3>
+            <p class="text-xs text-[#4A3728] leading-relaxed bg-white p-3 rounded-xl border border-[#DDD4C5] text-left">「${visitor.teaReply}」</p>
+            <p class="text-xs font-bold text-[#1B4D3E]">收到茶點心意：+20 G、+5 修復金粉</p>
+            <button onclick="WorkshopApp.closeModal()" class="w-full py-2.5 rounded-xl text-xs font-bold btn-emerald">微笑送客</button>
+          </div>
+        `);
+      },
+
+      useBellToInvite() {
+        if (this.state.visitorBells <= 0) {
+          this.toast('暫無訪客銅鈴');
+          return;
+        }
+        this.state.visitorBells -= 1;
+        this.state.dailyQuotaUsed = false;
+        this.spawnVisitor(null, false);
+        this.save();
+        this.renderAll();
+        this.toast('清脆的銅鈴響起，一位奇幻常客推開了門！');
+      },
+
+      openVisitorJournal(visitorId) {
+        const v = VISITORS.find(x => x.id === visitorId);
+        const cnt = this.getBondCount(visitorId);
+        const tier = this.getBondTier(visitorId);
+
+        const l1Html = tier.lv >= 1
+          ? `<div class="p-3 rounded-xl bg-white border border-[#DDD4C5] space-y-1"><p class="text-[11px] font-bold text-[#1B4D3E]">初識感謝便籤（Lv.1 解鎖）</p><p class="text-xs text-[#4A3728] leading-relaxed">${v.letter1}</p></div>`
+          : `<div class="p-2.5 rounded-xl bg-[#F6F2EA] border border-dashed border-[#DDD4C5] text-[11px] text-[#7A6858]">結緣 1 次（初識）解鎖第一封感謝便籤</div>`;
+
+        const l2Html = tier.lv >= 3
+          ? `<div class="p-3 rounded-xl bg-white border border-[#D9C398] space-y-1"><p class="text-[11px] font-bold text-[#B88934]">熟客手寫長信（Lv.3 解鎖）</p><p class="text-xs text-[#4A3728] leading-relaxed">${v.letter2}</p></div>`
+          : `<div class="p-2.5 rounded-xl bg-[#F6F2EA] border border-dashed border-[#DDD4C5] text-[11px] text-[#7A6858]">結緣 6 次（熟客）解鎖第二封手寫長信</div>`;
+
+        const ksHtml = tier.lv >= 4
+          ? `<div class="p-3 rounded-xl bg-[#FAF5EB] border-2 border-[#B88934] space-y-1"><div class="flex items-center justify-between"><p class="text-xs font-bold text-[#9E4237]"><i class="fa-solid fa-medal mr-1"></i>專屬信物：${v.keepsake.name}</p><span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1B4D3E] text-white font-bold">生效中</span></div><p class="text-[11px] text-[#38291F]">${v.keepsake.effect}</p></div>`
+          : `<div class="p-2.5 rounded-xl bg-[#F6F2EA] border border-dashed border-[#D9C398] text-[11px] text-[#7A6858]">結緣 10 次（摯友）獲贈專屬信物【${v.keepsake.name}】：${v.keepsake.effect}</div>`;
+
+        this.showModal(`
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded border ${tier.badgeClass}">Lv.${tier.lv} ${tier.label} · 結緣 ${cnt} 次</span>
+              <button onclick="WorkshopApp.closeModal()" class="text-[#7A6858] px-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex items-center gap-3">
+              <img src="${v.img}" alt="${v.name}" class="w-20 h-20 object-contain rounded-2xl bg-white border border-[#D9C398] shrink-0" />
+              <div>
+                <h3 class="text-base font-bold text-[#38291F]">${v.name}</h3>
+                <p class="text-xs text-[#B88934] font-medium">${v.title}</p>
+                <p class="text-[11px] text-[#7A6858] mt-1">${tier.lv >= 2 ? '常客加成生效：拓印賞金 +15%' : 'Lv.2 常客可享該常客賞金 +15%'}</p>
+              </div>
+            </div>
+            <div class="space-y-2">
+              ${l1Html}
+              ${l2Html}
+              ${ksHtml}
+            </div>
+            <button onclick="WorkshopApp.closeModal()" class="w-full py-2.5 rounded-xl text-xs font-bold btn-emerald">合上手帳</button>
+          </div>
+        `);
+      },
+
+      upgradeShop() {
+        const nextShop = SHOP_LEVELS.find(s => s.lv === this.state.shopLv + 1);
+        if (!nextShop) return;
+        if (GUILD_BRIDGE.getLevel() < nextShop.reqPlayerLv) {
+          this.toast(`需要冒險者等級 Lv.${nextShop.reqPlayerLv}`);
+          return;
+        }
+        if (!GUILD_BRIDGE.spendGold(nextShop.costGold)) {
+          this.toast(`需要 ${nextShop.costGold} G 才能修繕工坊`);
+          return;
+        }
+        this.state.shopLv = nextShop.lv;
+        this.save();
+        this.renderAll();
+        this.toast(`恭喜升級至「${nextShop.name}」！新展示格已開放`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      upgradeFacility(fid) {
+        const f = FACILITIES.find(x => x.id === fid);
+        const lv = this.state.facilities[fid] || 1;
+        if (lv >= f.maxLv) return;
+        const cost = f.costs[lv - 1];
+        if (!GUILD_BRIDGE.spendGold(cost)) {
+          this.toast(`金幣不足（需要 ${cost} G）`);
+          return;
+        }
+        this.state.facilities[fid] = lv + 1;
+        this.save();
+        this.renderAll();
+        this.toast(`${f.name} 已升級至 Lv.${lv + 1}！`);
+      },
+
+      /* 底部導覽列跳轉（雙檔共存用） */
+      goHostTab(tabId, name) {
+        if (HOST_LINK_ACTIVE) {
+          window.location.href = `${HOST_INDEX_URL}#${tabId}`;
+        } else {
+          this.toast(`獨立測試模式：對接主程式後將直接返回「${name}」`);
+        }
+      },
+
+      /* 測試模擬器 */
+      openSimModal() {
+        const m = GUILD_BRIDGE._loadMock();
+        this.showModal(`
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#38291F]"><i class="fa-solid fa-sliders text-[#B88934] mr-1.5"></i>主程式連動模擬器（獨立測試用）</h3>
+              <button onclick="WorkshopApp.closeModal()" class="text-[#7A6858] px-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button onclick="WorkshopApp.simAddGold()" class="py-2 px-2 rounded-lg font-bold bg-white border border-[#D9C398]">+500 金幣 (G)</button>
+              <button onclick="WorkshopApp.simTasks()" class="py-2 px-2 rounded-lg font-bold bg-white border border-[#D9C398]">完成 3 項任務 (+1步)</button>
+              <button onclick="WorkshopApp.simLevelUp()" class="py-2 px-2 rounded-lg font-bold bg-white border border-[#D9C398]">等級 +1 (現 Lv.${m.adventurerLevel})</button>
+              <button onclick="WorkshopApp.simVoucher()" class="py-2 px-2 rounded-lg font-bold bg-white border border-[#D9C398]">主線章節 (+委任狀)</button>
+              <button onclick="WorkshopApp.simMedia()" class="py-2 px-2 rounded-lg font-bold bg-white border border-[#D9C398]">書影打卡 (+1 銅鈴)</button>
+              <button onclick="WorkshopApp.simulateNextDay()" class="py-2 px-2 rounded-lg font-bold bg-[#EAF2EE] border border-[#1B4D3E] text-[#1B4D3E]">模擬跨日刷新訪客</button>
+              <button onclick="WorkshopApp.boostAllBonds()" class="col-span-2 py-2 px-2 rounded-lg font-bold bg-[#FAF5EB] border border-[#B88934] text-[#38291F]">測試升等：全常客好感 +2</button>
+            </div>
+            <div class="pt-2 border-t border-[#DDD4C5] flex justify-between items-center">
+              <span class="text-[11px] text-[#7A6858]">僅清除工坊測試存檔</span>
+              <button onclick="WorkshopApp.resetAll()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#F9ECEA] text-[#9E4237] border border-[#9E4237]">重置測試資料</button>
+            </div>
+          </div>
+        `);
+      },
+
+      simAddGold() { GUILD_BRIDGE.addGold(500); this.renderAll(); this.toast('+500 G 已入帳'); },
+      simTasks() { this.onMainTaskCompleted(3); this.toast('完成 3 項任務（探勘 +1 步）'); },
+      simLevelUp() { GUILD_BRIDGE.mutateMock(x => x.adventurerLevel += 1); this.renderAll(); this.openSimModal(); this.toast(`冒險者升至 Lv.${GUILD_BRIDGE.getLevel()}`); },
+      simVoucher() { this.onMainChapterCompleted(); this.toast('獲得 1 張傳世委任狀 ＋ 1 枚訪客銅鈴！'); },
+      simMedia() { this.onMediaLogged(); this.toast('書影打卡完成！獲得 1 枚訪客銅鈴'); },
+      simulateNextDay() {
+        this.state.lastVisitDate = '2000-01-01';
+        this.state.dailyQuotaUsed = true;
+        this.checkDailyRollover();
+        this.renderAll();
+        this.closeModal();
+        this.switchSubTab('upgrade');
+        this.toast('已模擬跨日：新的一天訪客與免費換客額度已刷新！');
+      },
+      boostAllBonds() {
+        VISITORS.forEach(v => {
+          this.state.visitorBonds[v.id] = Math.min(10, (this.state.visitorBonds[v.id] || 0) + 2);
+        });
+        this.save();
+        this.renderAll();
+        this.closeModal();
+        this.switchSubTab('upgrade');
+        this.toast('全體常客結緣數 +2！點開感謝錄可查看解鎖信件與信物');
+      },
+
+      resetAll() {
+        if (!confirm('確定要重置霧港本舖的測試存檔嗎？')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(HOST_MOCK_KEY);
+        this.load();
+        this.renderAll();
+        this.closeModal();
+        this.toast('已重置回初始狀態');
+      },
+
+      showModal(html) {
+        document.getElementById('modal-panel').innerHTML = html;
+        document.getElementById('modal-root').classList.remove('hidden');
+      },
+      closeModal() {
+        document.getElementById('modal-root').classList.add('hidden');
+      },
+      closeModalOnBackdrop(e) {
+        if (e.target.id === 'modal-root') this.closeModal();
+      },
+      toast(msg) {
+        const el = document.getElementById('toast-bar');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => WorkshopApp.init());
+  </script>
+</body>
+</html>
