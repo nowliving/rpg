@@ -204,6 +204,12 @@
       box-shadow: 0 0 0 2px rgba(184, 137, 52, 0.16);
     }
 
+    /* 主線章節內輸入框：純白底，在象牙金／淡翡翠章節中拉開明暗層次 */
+    input.chapter-input {
+      background-color: #FFFFFF !important;
+      border-color: #E5DDD0 !important;
+    }
+
     /* 簡約方格核取方塊：勾選後呈深胡桃木色 */
     input[type="checkbox"] {
       -webkit-appearance: none;
@@ -859,7 +865,8 @@
         exp: 40,
         gold: 40,
         clearBonusGold: 200,
-        badgeCls: 'bg-[#F5E4E1] text-crimson'
+        badgeCls: 'bg-[#F5E4E1] text-crimson',
+        spineCls: 'bg-crimson'
       },
       elite: {
         label: '精英級委託',
@@ -867,13 +874,14 @@
         exp: 25,
         gold: 25,
         clearBonusGold: 100,
-        badgeCls: 'bg-[#F5EBD4] text-gold-dark'
+        badgeCls: 'bg-[#F5EBD4] text-gold-dark',
+        spineCls: 'bg-gold'
       }
     };
 
     const CHAPTER_PALETTES = [
-      { wrap: 'bg-[#F6F2EA]/75', icon: '<i class="fa-regular fa-flag text-crimson"></i>' },
-      { wrap: 'bg-[#F6F2EA]/75', icon: '<i class="fa-regular fa-bookmark text-gold-dark"></i>' }
+      { wrap: 'bg-[#FAF5EB]', icon: '<i class="fa-regular fa-flag text-crimson"></i>' },
+      { wrap: 'bg-[#FAF5EB]', icon: '<i class="fa-regular fa-bookmark text-gold-dark"></i>' }
     ];
 
     const WEEKDAY_NAMES = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
@@ -1954,29 +1962,29 @@
             const chDone = ch.tasks.filter(t => t.done).length;
             const palette = CHAPTER_PALETTES[chIdx % CHAPTER_PALETTES.length];
             const cardTintCls = ch.completed
-              ? 'bg-[#F5ECD9]/75'
+              ? 'bg-[#EAF2EE]'
               : palette.wrap;
 
             const chBodyHtml = ch.collapsed ? '' : `
-              <div class="mt-2.5 pt-2.5 border-t border-parchment-border/60 space-y-2">
-                <!-- 該章節內新增小任務 -->
+              <div class="mt-2.5 pt-2.5 border-t ${ch.completed ? 'border-[#1B4D3E]/15' : 'border-parchment-border/70'} space-y-2">
+                <!-- 該章節內新增小任務（純白輸入框拉開層次） -->
                 <form onsubmit="addSubtaskToChapter(event, '${quest.id}', '${ch.id}')" class="flex gap-1.5">
-                  <input id="subtask-input-${quest.id}-${ch.id}" type="text" placeholder="在「${escapeHtml(ch.title)}」新增小任務..." class="flex-1 min-w-0 px-2.5 py-1.5 text-xs" required />
+                  <input id="subtask-input-${quest.id}-${ch.id}" type="text" placeholder="在「${escapeHtml(ch.title)}」新增小任務..." class="chapter-input flex-1 min-w-0 px-2.5 py-1.5 text-xs" required />
                   <button type="submit" class="bg-leather hover:bg-leather-dark text-parchment-light px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 active:scale-95 transition">
                     <i class="fa-solid fa-plus"></i>
                   </button>
                 </form>
 
                 <!-- 章節內小任務清單 -->
-                <div id="chapter-tasks-${quest.id}-${ch.id}" data-chapter-id="${ch.id}" class="divide-y divide-parchment-border/55 min-h-[28px]">
+                <div id="chapter-tasks-${quest.id}-${ch.id}" data-chapter-id="${ch.id}" class="divide-y ${ch.completed ? 'divide-[#1B4D3E]/10' : 'divide-parchment-border/60'} min-h-[28px]">
                   ${chTotal === 0
                     ? `<div class="chapter-empty-hint text-[11px] text-center text-leather-light/80 py-2">尚無小任務，可在上方新增或從其他章節拖曳過來</div>`
                     : ch.tasks.map(task => {
                         const isAssigned = !task.done && task.assignedPendingId && state.pendingTasks.some(pt => pt.id === task.assignedPendingId);
                         const assignBtnHtml = !task.done ? (
                           isAssigned
-                            ? `<button type="button" onclick="switchTab('today')" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-leather-dark transition" title="已排入今日待辦，點擊前往查看"><i class="fa-solid fa-check mr-0.5"></i>今日</button>`
-                            : `<button type="button" onclick="assignSubtaskToToday('${quest.id}', '${ch.id}', '${task.id}')" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-leather-light hover:text-leather-dark transition active:scale-95" title="排入今日待辦清單"><i class="fa-solid fa-thumbtack mr-0.5 text-crimson"></i>排今日</button>`
+                            ? `<button type="button" onclick="switchTab('today')" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF2EE] text-[#1B4D3E] transition" title="已排入今日待辦，點擊前往查看"><i class="fa-solid fa-check mr-0.5"></i>今日</button>`
+                            : `<button type="button" onclick="assignSubtaskToToday('${quest.id}', '${ch.id}', '${task.id}')" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white hover:bg-parchment text-leather-light hover:text-leather-dark transition active:scale-95" title="排入今日待辦清單"><i class="fa-solid fa-thumbtack mr-0.5 text-crimson"></i>排今日</button>`
                         ) : '';
 
                         return `
@@ -2011,24 +2019,24 @@
                     </span>
                     <div onclick="toggleChapterCollapse('${quest.id}', '${ch.id}')" class="min-w-0 flex-1 cursor-pointer">
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-xs font-bold ${ch.completed ? 'text-gold-dark' : 'text-leather-dark'} break-words">${ch.completed ? '<i class="fa-solid fa-medal text-gold-dark mr-0.5"></i>' : palette.icon + ' '}${escapeHtml(ch.title)}</span>
-                        <span class="text-[10px] font-medium text-leather-light shrink-0">${chDone} / ${chTotal}</span>
+                        <span class="text-xs font-bold ${ch.completed ? 'text-[#1B4D3E]' : 'text-leather-dark'} break-words">${ch.completed ? '<i class="fa-solid fa-medal text-[#1B4D3E] mr-0.5"></i>' : palette.icon + ' '}${escapeHtml(ch.title)}</span>
+                        <span class="text-[10px] font-medium ${ch.completed ? 'text-[#1B4D3E]/75' : 'text-leather-light'} shrink-0">${chDone} / ${chTotal}</span>
                       </div>
                     </div>
                   </div>
 
                   <!-- 章節右側控制（去框化乾淨小 icon） -->
                   <div class="flex items-center gap-0.5 shrink-0">
-                    <button type="button" onclick="toggleChapterComplete('${quest.id}', '${ch.id}')" class="text-[10px] font-bold px-2 py-1 rounded-full transition active:scale-95 mr-0.5 ${ch.completed ? 'bg-gold text-white' : 'bg-white/90 hover:bg-white text-leather-dark'}" title="標記章節里程碑達成（首次達成 +50 G）">
+                    <button type="button" onclick="toggleChapterComplete('${quest.id}', '${ch.id}')" class="text-[10px] font-bold px-2 py-1 rounded-full transition active:scale-95 mr-0.5 ${ch.completed ? 'bg-[#1B4D3E] text-white' : 'bg-white hover:bg-parchment text-leather-dark'}" title="標記章節里程碑達成（首次達成 +50 G）">
                       ${ch.completed ? '<i class="fa-solid fa-check mr-0.5"></i>已達成' : '里程碑'}
                     </button>
-                    <button type="button" onclick="openEditChapterModal('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md hover:bg-white/70 text-leather-light/75 hover:text-leather-dark flex items-center justify-center transition" title="編輯章節名稱">
+                    <button type="button" onclick="openEditChapterModal('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md hover:bg-white/80 text-leather-light/75 hover:text-leather-dark flex items-center justify-center transition" title="編輯章節名稱">
                       <i class="fa-solid fa-pen text-[10px]"></i>
                     </button>
                     <button type="button" onclick="deleteChapterConfirm('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md hover:bg-crimson/10 text-leather-light/55 hover:text-crimson flex items-center justify-center transition" title="刪除章節">
                       <i class="fa-solid fa-trash-can text-[10px]"></i>
                     </button>
-                    <button type="button" onclick="toggleChapterCollapse('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md hover:bg-white/70 text-leather-light hover:text-leather-dark flex items-center justify-center active:scale-95 transition" title="${ch.collapsed ? '展開章節' : '收合章節'}">
+                    <button type="button" onclick="toggleChapterCollapse('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md hover:bg-white/80 text-leather-light hover:text-leather-dark flex items-center justify-center active:scale-95 transition" title="${ch.collapsed ? '展開章節' : '收合章節'}">
                       <i class="fa-solid fa-chevron-${ch.collapsed ? 'down' : 'up'} text-[10px]"></i>
                     </button>
                   </div>
@@ -2040,7 +2048,7 @@
           }).join('');
 
           const bodyHtml = quest.collapsed ? '' : `
-            <div class="mt-3 pt-3 border-t border-gold/20">
+            <div class="mt-3 pt-3 border-t border-parchment-border/70">
               <div class="flex items-center justify-between gap-2 mb-2.5">
                 <p class="text-[11px] text-leather-light">
                   每步 <span class="font-bold text-crimson">+${scaleInfo.exp} EXP/G</span> · 里程碑 <span class="font-bold text-gold-dark">+50 G</span>
@@ -2056,9 +2064,9 @@
               </div>
 
               <!-- 自主宣告結案列 -->
-              <div class="mt-3 pt-2.5 border-t border-gold/20 flex items-center justify-between gap-2">
+              <div class="mt-3 pt-2.5 border-t border-parchment-border/70 flex items-center justify-between gap-2">
                 <span class="text-[10px] text-leather-light">所有章節都完成後，可在此宣告主線結案</span>
-                <button type="button" onclick="confirmCompleteMainQuest('${quest.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white text-leather-dark active:scale-95 transition shrink-0">
+                <button type="button" onclick="confirmCompleteMainQuest('${quest.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#FAF5EB] hover:bg-parchment-dark text-leather-dark active:scale-95 transition shrink-0">
                   <i class="fa-solid fa-trophy text-gold-dark mr-1"></i>宣告主線結案
                 </button>
               </div>
@@ -2066,7 +2074,9 @@
           `;
 
           return `
-            <div data-quest-id="${quest.id}" class="guild-card-gold p-4 transition-all">
+            <div data-quest-id="${quest.id}" class="guild-card overflow-hidden p-4 pl-5 transition-all">
+              <!-- 左側手帳書脊色條（史詩：磚紅 / 精英：黃銅金） -->
+              <div class="absolute inset-y-0 left-0 w-1 ${scaleInfo.spineCls}"></div>
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-start gap-1.5 min-w-0 flex-1">
                   <span class="drag-handle quest-drag-handle pt-1 px-0.5 shrink-0" title="拖曳調整主線順序">
@@ -2089,7 +2099,7 @@
 
                 <!-- 右上操作按鈕：去框乾淨小 icon -->
                 <div class="flex items-center gap-0.5 shrink-0">
-                  <button type="button" onclick="toggleMainQuestCollapse('${quest.id}')" class="w-7 h-7 rounded-lg hover:bg-gold/10 text-leather-light hover:text-leather-dark flex items-center justify-center active:scale-95 transition" title="${quest.collapsed ? '展開任務' : '收合卡片'}">
+                  <button type="button" onclick="toggleMainQuestCollapse('${quest.id}')" class="w-7 h-7 rounded-lg hover:bg-parchment text-leather-light hover:text-leather-dark flex items-center justify-center active:scale-95 transition" title="${quest.collapsed ? '展開任務' : '收合卡片'}">
                     <i class="fa-solid fa-chevron-${quest.collapsed ? 'down' : 'up'} text-xs"></i>
                   </button>
                   <button type="button" onclick="deleteMainQuestConfirm('${quest.id}')" class="w-7 h-7 rounded-lg hover:bg-crimson/10 text-leather-light/55 hover:text-crimson flex items-center justify-center transition" title="刪除主線">
