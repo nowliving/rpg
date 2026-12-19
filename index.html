@@ -29,7 +29,7 @@
               light: '#FDFBF7',
               DEFAULT: '#F6F2EA',
               dark: '#EDE6D8',
-              border: '#DDD4C5',
+              border: '#E5DDD0',
             },
             leather: {
               light: '#78685A',
@@ -68,14 +68,14 @@
   </script>
 
   <style>
-    /* ==================== 乾淨留白版：三色古董手帳風格 ==================== */
+    /* ==================== 視覺降噪版：乾淨留白古董手帳風格（嚴禁漸層） ==================== */
     :root {
       --ink: #38291F;
       --ink-soft: #78685A;
       --paper-bg: #F6F2EA;
       --paper-card: #FFFFFF;
       --paper-gold: #FAF5EB;
-      --paper-note: #FAF8F4;
+      --paper-note: #F6F2EA;
       --leather-flat: #4A3728;
       --leather-deep: #38291F;
       --brass-flat: #B88934;
@@ -111,36 +111,43 @@
       border: 1.5px solid var(--brass-flat);
     }
 
-    /* 外層主卡片：乾淨暖白紙底＋1px 細框＋柔和紙張陰影 */
+    /* 外層主卡片：去硬框，改為極淡微邊與柔和紙張陰影 */
     .guild-card,
     .guild-card-blue {
       position: relative;
       background-color: var(--paper-card);
-      border: 1px solid #DDD4C5;
-      border-radius: 14px !important;
-      box-shadow: 0 1px 3px rgba(56, 41, 31, 0.06);
+      border: 1px solid rgba(56, 41, 31, 0.06);
+      border-radius: 16px !important;
+      box-shadow: 0 1px 3px rgba(56, 41, 31, 0.04);
     }
 
-    /* 重點主線／戰果卡片：柔和象牙金紙底＋細黃銅邊框 */
+    /* 重點主線／戰果卡片：象牙金紙底＋極柔和淡金框 */
     .guild-card-gold {
       position: relative;
       background-color: var(--paper-gold);
-      border: 1px solid #D9C398;
-      border-radius: 14px !important;
-      box-shadow: 0 1px 3px rgba(56, 41, 31, 0.06);
+      border: 1px solid rgba(184, 137, 52, 0.22);
+      border-radius: 16px !important;
+      box-shadow: 0 1px 3px rgba(56, 41, 31, 0.04);
+    }
+
+    /* 輕量無框純白膠囊（用於快速委託與正在追） */
+    .soft-pill {
+      background-color: #FFFFFF;
+      border-radius: 9999px;
+      box-shadow: 0 1px 2px rgba(56, 41, 31, 0.06);
     }
 
     /* 今日待辦區塊：簡潔頂部分隔線 */
     .notebook-ruled {
       padding-top: 0.875rem;
-      border-top: 1px solid #E8E0D2;
+      border-top: 1px solid #EFE8DC;
     }
 
     /* 磚紅火漆印章按鈕（簡約平塗） */
     .wax-seal {
       background-color: var(--crimson-flat);
-      border: 1px solid #782E25;
-      box-shadow: 0 1px 2px rgba(56, 41, 31, 0.16);
+      border: 1px solid #8A372D;
+      box-shadow: 0 1px 2px rgba(56, 41, 31, 0.14);
       transition: transform 0.1s ease, opacity 0.15s ease;
     }
     .wax-seal:active {
@@ -175,16 +182,17 @@
       border-radius: 9999px !important;
     }
 
-    /* 內層輸入框：柔和 1px 細框 */
+    /* 內層輸入框：柔和暖紙底＋淡框（聚焦時才亮起黃銅金框） */
     input[type="text"],
     input[type="number"],
     input[type="date"],
     textarea,
     select {
       background-color: var(--paper-note) !important;
-      border: 1px solid #D5CBB9 !important;
+      border: 1px solid #E8E0D2 !important;
       border-radius: 10px !important;
       color: var(--ink) !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     input[type="text"]:focus,
     input[type="number"]:focus,
@@ -193,7 +201,7 @@
     select:focus {
       outline: none;
       border-color: var(--brass-flat) !important;
-      box-shadow: 0 0 0 2px rgba(184, 137, 52, 0.18);
+      box-shadow: 0 0 0 2px rgba(184, 137, 52, 0.16);
     }
 
     /* 簡約方格核取方塊：勾選後呈深胡桃木色 */
@@ -201,7 +209,7 @@
       -webkit-appearance: none;
       appearance: none;
       background-color: #FFFFFF;
-      border: 1.5px solid #9A8B7A;
+      border: 1.5px solid #B5A798;
       border-radius: 5px;
       display: inline-grid;
       place-content: center;
@@ -250,7 +258,7 @@
     .drag-handle {
       touch-action: none;
       cursor: grab;
-      color: #A39483;
+      color: #B8AA9B;
     }
     .drag-handle:active {
       cursor: grabbing;
@@ -258,7 +266,7 @@
     .sortable-ghost {
       opacity: 0.55;
       background-color: #FAF5EB !important;
-      border-radius: 8px;
+      border-radius: 10px;
     }
     .sortable-drag {
       background-color: #FFFFFF !important;
@@ -289,7 +297,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 id="header-name" class="font-serif font-bold text-base truncate cursor-pointer hover:text-gold-light transition" onclick="openNameModal()" title="點擊修改冒險者稱號">冒險者</h1>
-              <button onclick="openNameModal()" class="text-parchment-dark/80 hover:text-gold-light text-xs" aria-label="修改名稱">
+              <button onclick="openNameModal()" class="text-parchment-dark/70 hover:text-gold-light text-xs" aria-label="修改名稱">
                 <i class="fa-solid fa-pen"></i>
               </button>
             </div>
@@ -304,7 +312,7 @@
         </div>
 
         <!-- 金幣餘額 -->
-        <div class="flex items-center gap-1.5 bg-leather-dark border border-gold/80 rounded-lg px-3 py-1 shrink-0">
+        <div class="flex items-center gap-1.5 bg-leather-dark/90 border border-gold/60 rounded-lg px-3 py-1 shrink-0">
           <i class="fa-solid fa-coins text-gold-light text-xs"></i>
           <span id="header-gold" class="font-rpg font-bold text-gold-light text-sm">0</span>
           <span class="text-xs text-parchment-dark">G</span>
@@ -326,13 +334,10 @@
 
       <!-- 長期主線委託標題列 -->
       <div class="flex items-center justify-between gap-2 px-0.5">
-        <div>
-          <h2 class="font-serif font-bold text-base text-leather-dark flex items-center gap-1.5">
-            <i class="fa-solid fa-flag text-crimson"></i> 長期主線委託
-          </h2>
-          <p class="text-[11px] text-leather-light">按住左側 <i class="fa-solid fa-grip-vertical mx-0.5"></i> 可自由拖曳調整優先順序</p>
-        </div>
-        <button onclick="openNewMainQuestModal()" class="wax-seal text-parchment-light px-3 py-2 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition flex items-center gap-1">
+        <h2 class="font-serif font-bold text-base text-leather-dark flex items-center gap-1.5">
+          <i class="fa-solid fa-flag text-crimson"></i> 長期主線委託
+        </h2>
+        <button onclick="openNewMainQuestModal()" class="wax-seal text-parchment-light px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition flex items-center gap-1">
           <i class="fa-solid fa-plus"></i> 發起新主線
         </button>
       </div>
@@ -349,7 +354,7 @@
           </span>
           <i id="archived-quests-chevron" class="fa-solid fa-chevron-down text-xs text-leather-light transition-transform"></i>
         </button>
-        <div id="archived-quests-list" class="hidden mt-3 pt-2.5 border-t border-parchment-border divide-y divide-parchment-border/70"></div>
+        <div id="archived-quests-list" class="hidden mt-3 pt-2.5 border-t border-parchment-border/70 divide-y divide-parchment-border/60"></div>
       </div>
 
       <!-- 每月例行委託（跨月自動重置 + 可拖曳排序） -->
@@ -360,21 +365,21 @@
             <span class="truncate">每月例行委託</span>
           </h2>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span id="monthly-ym-label" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-parchment text-leather-light border border-parchment-border">2026-12</span>
-            <span id="monthly-progress" class="text-[11px] font-bold text-leather-dark bg-parchment border border-parchment-border px-2 py-0.5 rounded-full">0 / 7</span>
-            <button type="button" id="monthly-collapse-btn" onclick="toggleMonthlyCollapse()" class="w-7 h-7 rounded-lg bg-parchment hover:bg-parchment-dark text-leather-dark flex items-center justify-center active:scale-95 transition" title="收合卡片">
+            <span id="monthly-ym-label" class="text-[11px] font-medium text-leather-light">2026-12</span>
+            <span id="monthly-progress" class="text-[11px] font-bold text-leather-dark bg-parchment px-2 py-0.5 rounded-full">0 / 7</span>
+            <button type="button" id="monthly-collapse-btn" onclick="toggleMonthlyCollapse()" class="w-7 h-7 rounded-lg hover:bg-parchment text-leather-light hover:text-leather-dark flex items-center justify-center active:scale-95 transition" title="收合卡片">
               <i id="monthly-collapse-icon" class="fa-solid fa-chevron-up text-xs"></i>
             </button>
           </div>
         </div>
 
         <!-- 本月完成度進度條 -->
-        <div class="w-full h-2 ruler-track mt-2.5">
+        <div class="w-full h-1.5 ruler-track mt-2.5">
           <div id="monthly-progress-bar" class="h-full ruler-fill transition-all duration-500" style="width: 0%"></div>
         </div>
 
         <!-- 可摺疊內容區 -->
-        <div id="monthly-card-body" class="mt-3 pt-3 border-t border-parchment-border">
+        <div id="monthly-card-body" class="mt-3 pt-3 border-t border-parchment-border/70">
           <p class="text-[11px] text-leather-light mb-3">跨月自動重置；可拖曳 <i class="fa-solid fa-grip-vertical mx-0.5"></i> 調整順序，勾選獲得 <span class="font-bold text-gold-dark">+20 EXP / +20 G</span>：</p>
 
           <!-- 操作按鈕列 -->
@@ -382,13 +387,13 @@
             <button onclick="openMonthlyModal()" class="text-xs font-bold text-parchment-light bg-leather hover:bg-leather-dark px-3 py-1.5 rounded-xl active:scale-95 transition">
               <i class="fa-solid fa-plus mr-1"></i> 新增例行項目
             </button>
-            <button onclick="confirmMonthlyReset()" class="text-xs font-bold text-leather-light hover:text-crimson bg-parchment hover:bg-crimson/10 px-2.5 py-1.5 rounded-xl transition">
+            <button onclick="confirmMonthlyReset()" class="text-xs font-bold text-leather-light hover:text-crimson px-2.5 py-1.5 rounded-xl hover:bg-crimson/5 transition">
               <i class="fa-solid fa-rotate-right mr-1"></i> 手動重置本月
             </button>
           </div>
 
           <!-- 每月例行清單（細分隔線） -->
-          <div id="monthly-task-list" class="divide-y divide-parchment-border/80"></div>
+          <div id="monthly-task-list" class="divide-y divide-parchment-border/60"></div>
         </div>
       </div>
     </section>
@@ -399,12 +404,12 @@
       <!-- 雙欄簡約日曆小卡（左：大字日期與當日行程摘要 / 右：整月迷你月曆） -->
       <div class="guild-card p-3.5 grid grid-cols-12 gap-2.5 items-stretch">
         <!-- 左欄：大字日期 + 直排星期 + 當日待辦摘要 -->
-        <div class="col-span-5 flex flex-col justify-between pr-2 border-r border-parchment-border min-w-0">
+        <div class="col-span-5 flex flex-col justify-between pr-2 border-r border-parchment-border/70 min-w-0">
           <div>
             <div class="flex items-start justify-between gap-1">
               <div class="flex items-center gap-2">
                 <span id="widget-day-num" class="font-sans font-bold text-4xl leading-none text-leather-dark tracking-tight">11</span>
-                <div class="h-8 w-px bg-parchment-border"></div>
+                <div class="h-8 w-px bg-parchment-border/80"></div>
                 <div class="flex flex-col justify-center leading-tight">
                   <span id="widget-weekday" class="text-xs font-bold text-crimson tracking-widest" style="writing-mode: vertical-rl;">週五</span>
                 </div>
@@ -455,42 +460,21 @@
         </div>
       </div>
 
-      <!-- 今日戰果小看板 -->
-      <div class="guild-card-gold p-3.5 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-[11px] font-bold text-leather-light flex items-center gap-1.5">
-            <i class="fa-solid fa-sun text-gold-dark"></i>
-            <span id="today-date-label">今日戰果</span>
-          </div>
-          <div class="text-xs text-leather-dark/85 mt-0.5">已完成 <span id="today-count-sum" class="font-bold text-crimson">0</span> 筆冒險紀錄</div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div class="bg-leather text-gold-light px-2.5 py-1.5 rounded-xl text-center min-w-[64px]">
-            <div id="today-exp-label" class="text-[10px] text-parchment-dark leading-none">今日 EXP</div>
-            <div id="today-exp-sum" class="font-rpg font-bold text-sm mt-0.5">+0</div>
-          </div>
-          <div class="bg-leather-dark text-gold-light px-2.5 py-1.5 rounded-xl text-center min-w-[64px]">
-            <div id="today-gold-label" class="text-[10px] text-parchment-dark leading-none">今日金幣</div>
-            <div id="today-gold-sum" class="font-rpg font-bold text-sm mt-0.5">+0 G</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 一鍵快速委託 -->
-      <div class="guild-card p-4">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="font-serif font-bold text-base text-leather-dark flex items-center gap-2">
+      <!-- 一鍵快速委託（去外層白卡，直接呈現於暖米白紙底上） -->
+      <div class="px-1 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-leather-light flex items-center gap-1.5">
             <i class="fa-solid fa-bolt text-gold-dark"></i> 一鍵快速委託
+            <span class="font-normal text-[10px] text-leather-light/75">（+10 EXP / +10 G）</span>
           </h2>
-          <button onclick="openQuickActionModal()" class="text-xs font-bold text-leather bg-parchment hover:bg-parchment-dark px-2.5 py-1 rounded-lg transition">
-            <i class="fa-solid fa-plus"></i> 自訂快捷
+          <button onclick="openQuickActionModal()" class="text-xs font-bold text-gold-dark hover:text-leather-dark px-1.5 py-0.5 rounded-lg hover:bg-parchment-dark/60 transition">
+            <i class="fa-solid fa-plus text-[10px] mr-0.5"></i>自訂快捷
           </button>
         </div>
-        <p class="text-[11px] text-leather-light mb-2.5">點一下立即完成並領取 +10 EXP / +10 G：</p>
         <div id="quick-actions-list" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- 三頁籤輸入卡片：新增今日任務 / 紀錄新知識 / 書影紀錄 -->
+      <!-- 三頁籤輸入卡片（首頁核心視覺焦點）：新增今日任務 / 紀錄新知識 / 書影紀錄 -->
       <div class="guild-card p-4">
         <div class="grid grid-cols-3 gap-1 bg-parchment p-1 rounded-xl mb-3">
           <button id="input-mode-task-btn" onclick="switchInputMode('task')" class="py-2 rounded-lg text-xs font-bold bg-leather text-parchment-light transition">
@@ -509,8 +493,8 @@
           <input id="today-task-input" type="text" placeholder="輸入今天要完成的待辦事項..." class="w-full px-3 py-2 text-sm" required />
           <div class="flex gap-2">
             <select id="today-task-diff" class="flex-1 px-3 py-2 text-xs font-medium text-leather-dark">
-              <option value="easy">簡單 (+10 EXP / +10 G)</option>
-              <option value="medium" selected>中等 (+25 EXP / +25 G)</option>
+              <option value="easy" selected>簡單 (+10 EXP / +10 G)</option>
+              <option value="medium">中等 (+25 EXP / +25 G)</option>
               <option value="hard">困難 (+50 EXP / +50 G)</option>
             </select>
             <button type="submit" class="bg-leather hover:bg-leather-dark text-parchment-light px-5 py-2 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition">
@@ -533,7 +517,7 @@
         <!-- (C) 書影紀錄表單 + 正在追一鍵打卡 -->
         <div id="form-today-media" class="hidden space-y-3">
           <!-- 正在追一鍵打卡區 -->
-          <div id="ongoing-media-wrapper" class="bg-parchment/70 rounded-xl p-2.5">
+          <div id="ongoing-media-wrapper" class="bg-parchment/80 rounded-xl p-2.5">
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-[11px] font-bold text-leather-dark flex items-center gap-1">
                 <i class="fa-solid fa-bookmark text-gold-dark"></i> 正在追（點一下直接打卡 +15 EXP）
@@ -570,11 +554,11 @@
             <span><i class="fa-regular fa-square-check text-gold-dark mr-1"></i> <span id="pending-tasks-title">今日待完成任務</span></span>
             <span class="text-[10px] text-leather-light"><i class="fa-solid fa-grip-vertical mr-0.5"></i>可拖曳排序 · <span id="pending-count">0 項</span></span>
           </div>
-          <div id="pending-tasks-list" class="divide-y divide-parchment-border/80"></div>
+          <div id="pending-tasks-list" class="divide-y divide-parchment-border/60"></div>
         </div>
       </div>
 
-      <!-- 今日完成清單 -->
+      <!-- 今日完成清單（徹底消除框中框） -->
       <div class="guild-card p-4">
         <div class="flex items-center justify-between mb-2.5">
           <h2 class="font-serif font-bold text-base text-leather-dark flex items-center gap-2">
@@ -582,38 +566,59 @@
           </h2>
           <span id="today-completed-count" class="text-xs font-bold text-leather-dark bg-parchment px-2 py-0.5 rounded-full">0 筆</span>
         </div>
-        <div id="today-completed-list" class="space-y-2.5"></div>
+        <div id="today-completed-list" class="space-y-3"></div>
+      </div>
+
+      <!-- 今日戰果輕量摘要列（移至今日紀錄最下方） -->
+      <div class="bg-[#FAF5EB] rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <i class="fa-solid fa-sun text-gold-dark text-sm shrink-0"></i>
+          <div class="text-xs text-leather-dark truncate">
+            <span id="today-date-label" class="font-bold">今日戰果</span>
+            <span class="text-leather-light mx-1">·</span>
+            <span class="text-leather-light">已完成 <strong id="today-count-sum" class="text-crimson font-bold">0</strong> 筆</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="flex items-baseline gap-1">
+            <span id="today-exp-sum" class="font-rpg font-bold text-sm text-leather-dark">+0</span>
+            <span id="today-exp-label" class="text-[10px] text-leather-light font-medium">EXP</span>
+          </div>
+          <span class="w-px h-3.5 bg-gold/30"></span>
+          <div class="flex items-baseline gap-1">
+            <span id="today-gold-sum" class="font-rpg font-bold text-sm text-gold-dark">+0 G</span>
+            <span id="today-gold-label" class="hidden">今日金幣</span>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ==================== TAB 3: 圖鑑歷程 (整合知識圖鑑與冒險歷程) ==================== -->
     <section id="tab-codex" class="hidden space-y-4">
 
-      <!-- 頂部三切換頁籤：知識筆記 ｜ 書影收藏 ｜ 冒險月曆 -->
-      <div class="guild-card p-1.5">
-        <div class="grid grid-cols-3 gap-1 bg-parchment p-1 rounded-xl">
-          <button id="codex-tab-knowledge-btn" onclick="switchCodexTab('knowledge')" class="py-2 rounded-lg text-xs font-bold bg-leather text-parchment-light transition">
-            <i class="fa-solid fa-book-open mr-1"></i>知識筆記
-          </button>
-          <button id="codex-tab-media-btn" onclick="switchCodexTab('media')" class="py-2 rounded-lg text-xs font-bold text-leather-dark hover:bg-white/70 transition">
-            <i class="fa-solid fa-film mr-1"></i>書影收藏
-          </button>
-          <button id="codex-tab-history-btn" onclick="switchCodexTab('history')" class="py-2 rounded-lg text-xs font-bold text-leather-dark hover:bg-white/70 transition">
-            <i class="fa-solid fa-calendar-days mr-1"></i>冒險月曆
-          </button>
-        </div>
+      <!-- 頂部三切換頁籤（移除外層多餘白框，改為乾淨嵌入式切換條） -->
+      <div class="grid grid-cols-3 gap-1 bg-[#EAE3D5]/75 p-1 rounded-xl">
+        <button id="codex-tab-knowledge-btn" onclick="switchCodexTab('knowledge')" class="py-2 rounded-lg text-xs font-bold bg-leather text-parchment-light transition">
+          <i class="fa-solid fa-book-open mr-1"></i>知識筆記
+        </button>
+        <button id="codex-tab-media-btn" onclick="switchCodexTab('media')" class="py-2 rounded-lg text-xs font-bold text-leather-dark hover:bg-white/60 transition">
+          <i class="fa-solid fa-film mr-1"></i>書影收藏
+        </button>
+        <button id="codex-tab-history-btn" onclick="switchCodexTab('history')" class="py-2 rounded-lg text-xs font-bold text-leather-dark hover:bg-white/60 transition">
+          <i class="fa-solid fa-calendar-days mr-1"></i>冒險月曆
+        </button>
       </div>
 
       <!-- (A) 知識筆記面板（溫故知新 + 知識典籍） -->
       <div id="codex-knowledge-panel" class="space-y-4">
-        <!-- 溫故知新：每日隨機複習卡 -->
+        <!-- 溫故知新：每日隨機複習卡（移除內層白框卡片） -->
         <div class="guild-card-gold p-4">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center justify-between gap-2 mb-2">
             <h2 class="font-serif font-bold text-base text-leather-dark flex items-center gap-2">
               <i class="fa-solid fa-dice text-gold-dark"></i> 溫故知新
             </h2>
-            <button onclick="renderCodexReview(true)" class="text-xs font-bold text-leather bg-white hover:bg-parchment border border-parchment-border px-2.5 py-1 rounded-lg active:scale-95 transition flex items-center gap-1">
-              <i class="fa-solid fa-shuffle text-gold-dark"></i> 換一則
+            <button onclick="renderCodexReview(true)" class="text-xs font-bold text-gold-dark hover:text-leather-dark px-2 py-1 rounded-lg hover:bg-gold/10 active:scale-95 transition flex items-center gap-1">
+              <i class="fa-solid fa-shuffle"></i> 換一則
             </button>
           </div>
           <div id="codex-review-card"></div>
@@ -630,10 +635,10 @@
           <div id="codex-stat-filters" class="flex flex-wrap gap-1.5"></div>
 
           <!-- 自動擷取的 #標籤 列 -->
-          <div id="codex-tag-filters" class="hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-parchment-border"></div>
+          <div id="codex-tag-filters" class="hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-parchment-border/70"></div>
 
           <!-- 知識筆記列表 -->
-          <div id="knowledge-search-results" class="divide-y divide-parchment-border/80"></div>
+          <div id="knowledge-search-results" class="divide-y divide-parchment-border/60"></div>
         </div>
       </div>
 
@@ -652,20 +657,20 @@
             <input id="media-search-input" type="text" oninput="renderMediaArchive()" placeholder="搜尋看過的書名或劇名..." class="w-full pl-3.5 pr-9 py-2 text-sm" />
             <i class="fa-solid fa-magnifying-glass text-leather-light/60 absolute right-3 top-2.5 text-sm"></i>
           </div>
-          <div id="media-archive-list" class="divide-y divide-parchment-border/80"></div>
+          <div id="media-archive-list" class="divide-y divide-parchment-border/60"></div>
         </div>
       </div>
 
       <!-- (C) 冒險月曆回顧面板 -->
       <div id="codex-history-panel" class="hidden space-y-4">
-        <!-- 月曆卡片 -->
+        <!-- 月曆卡片（去生硬格線） -->
         <div class="guild-card p-4">
           <div class="flex items-center justify-between mb-3">
-            <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-lg bg-parchment hover:bg-parchment-dark text-leather flex items-center justify-center active:scale-95 transition">
+            <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-lg hover:bg-parchment text-leather-light hover:text-leather-dark flex items-center justify-center active:scale-95 transition">
               <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <h2 id="calendar-month-title" class="font-serif font-bold text-base text-leather-dark">2026年 12月</h2>
-            <button onclick="changeCalendarMonth(1)" class="w-8 h-8 rounded-lg bg-parchment hover:bg-parchment-dark text-leather flex items-center justify-center active:scale-95 transition">
+            <button onclick="changeCalendarMonth(1)" class="w-8 h-8 rounded-lg hover:bg-parchment text-leather-light hover:text-leather-dark flex items-center justify-center active:scale-95 transition">
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
           </div>
@@ -679,19 +684,19 @@
           <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
 
           <!-- 圖例說明 -->
-          <div class="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 mt-3 pt-2.5 border-t border-parchment-border text-[10px] text-leather-light">
+          <div class="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 mt-3 pt-2.5 border-t border-parchment-border/70 text-[10px] text-leather-light">
             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-leather inline-block"></span> 有完成任務</span>
             <span class="flex items-center gap-1"><i class="fa-solid fa-book text-gold-dark text-[9px]"></i> 有紀錄知識</span>
             <span class="flex items-center gap-1"><i class="fa-solid fa-film text-crimson text-[9px]"></i> 有看書影</span>
             <span class="flex items-center gap-1"><i class="fa-regular fa-clock text-leather-light text-[9px]"></i> 有預排待辦</span>
-            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#FAF5EB] border border-gold inline-block"></span> 高 EXP 日</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#F5E9D0] inline-block"></span> 高 EXP 日</span>
           </div>
           <p class="text-[11px] text-center text-leather-light/85 mt-2">
             點擊任一日期，即可在下方查看當日的冒險紀錄
           </p>
         </div>
 
-        <!-- 當日紀錄卷軸 -->
+        <!-- 當日紀錄卷軸（去框中框） -->
         <div class="guild-card-gold p-4">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <h3 class="font-serif font-bold text-base text-leather-dark flex items-center gap-1.5">
@@ -700,7 +705,7 @@
             </h3>
             <span id="history-detail-summary" class="text-xs font-bold text-gold-dark">+0 EXP / +0 G</span>
           </div>
-          <div id="history-detail-list" class="space-y-2"></div>
+          <div id="history-detail-list" class="space-y-3"></div>
         </div>
       </div>
     </section>
@@ -719,8 +724,8 @@
           </span>
         </div>
 
-        <!-- 公會階級稱號與晉升進度 -->
-        <div id="char-rank-card" class="bg-[#FAF5EB] border border-gold/50 rounded-xl p-3"></div>
+        <!-- 公會階級稱號與晉升進度（無內部邊框） -->
+        <div id="char-rank-card" class="bg-[#FAF5EB] rounded-xl p-3"></div>
 
         <!-- 生涯累計數據 -->
         <div class="grid grid-cols-2 gap-2 text-center">
@@ -743,7 +748,7 @@
         </div>
 
         <!-- 知識領域 #標籤 自動統計 -->
-        <div class="pt-3 border-t border-parchment-border">
+        <div class="pt-3 border-t border-parchment-border/70">
           <div class="flex items-center justify-between mb-2">
             <h3 class="font-serif font-bold text-sm text-leather-dark flex items-center gap-1.5">
               <i class="fa-solid fa-tags text-gold-dark"></i> 知識領域統計
@@ -765,10 +770,10 @@
           </button>
         </div>
         <p class="text-xs text-leather-light mb-2.5">用努力賺來的金幣，兌換現實生活中的戰利品！</p>
-        <div id="reward-list" class="divide-y divide-parchment-border/80"></div>
+        <div id="reward-list" class="divide-y divide-parchment-border/60"></div>
 
         <!-- 最近兌換紀錄 -->
-        <div id="redemption-history-wrapper" class="mt-4 pt-3 border-t border-parchment-border hidden">
+        <div id="redemption-history-wrapper" class="mt-4 pt-3 border-t border-parchment-border/70 hidden">
           <div class="text-xs font-bold text-leather-light mb-2">最近兌換紀錄</div>
           <div id="redemption-history-list" class="space-y-1.5"></div>
         </div>
@@ -784,7 +789,7 @@
           <button onclick="exportBackup()" class="flex items-center justify-center gap-2 bg-leather text-parchment-light py-2.5 rounded-xl text-sm font-bold active:scale-95 transition">
             <i class="fa-solid fa-download"></i> 匯出備份
           </button>
-          <label class="flex items-center justify-center gap-2 bg-parchment hover:bg-parchment-dark text-leather-dark py-2.5 rounded-xl text-sm font-bold cursor-pointer active:scale-95 transition border border-parchment-border">
+          <label class="flex items-center justify-center gap-2 bg-parchment hover:bg-parchment-dark text-leather-dark py-2.5 rounded-xl text-sm font-bold cursor-pointer active:scale-95 transition">
             <i class="fa-solid fa-upload"></i> 匯入還原
             <input type="file" id="import-file" accept=".json" class="hidden" onchange="importBackup(event)" />
           </label>
@@ -824,7 +829,7 @@
 
   <!-- ==================== 通用自訂彈窗 (Modal) ==================== -->
   <div id="modal-overlay" onclick="if(event.target === this) closeModal()" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] hidden items-center justify-center p-4">
-    <div id="modal-content" class="guild-card rounded-2xl w-full max-w-sm p-5 border-2 border-gold modal-pop"></div>
+    <div id="modal-content" class="guild-card rounded-2xl w-full max-w-sm p-5 border border-gold/50 modal-pop"></div>
   </div>
 
   <!-- ==================== 應用程式完整邏輯 ==================== -->
@@ -840,10 +845,11 @@
       { minLv: 50, title: '傳說大賢者', icon: '<i class="fa-solid fa-star"></i>' }
     ];
 
+    /* 標籤去框化：僅保留柔和淺底與文字 */
     const DIFF_MAP = {
-      easy: { label: '簡單', exp: 10, gold: 10, badgeCls: 'bg-parchment text-leather-light border border-parchment-border' },
-      medium: { label: '中等', exp: 25, gold: 25, badgeCls: 'bg-[#FAF2E1] text-gold-dark border border-gold/40' },
-      hard: { label: '困難', exp: 50, gold: 50, badgeCls: 'bg-[#F8EAE8] text-crimson border border-crimson/35' }
+      easy: { label: '簡單', exp: 10, gold: 10, badgeCls: 'bg-parchment text-leather-light' },
+      medium: { label: '中等', exp: 25, gold: 25, badgeCls: 'bg-[#FAF2E1] text-gold-dark' },
+      hard: { label: '困難', exp: 50, gold: 50, badgeCls: 'bg-[#F8EAE8] text-crimson' }
     };
 
     const QUEST_SCALES = {
@@ -853,7 +859,7 @@
         exp: 40,
         gold: 40,
         clearBonusGold: 200,
-        badgeCls: 'bg-[#F8EAE8] text-crimson border border-crimson/35'
+        badgeCls: 'bg-[#F5E4E1] text-crimson'
       },
       elite: {
         label: '精英級委託',
@@ -861,13 +867,13 @@
         exp: 25,
         gold: 25,
         clearBonusGold: 100,
-        badgeCls: 'bg-[#FAF2E1] text-gold-dark border border-gold/40'
+        badgeCls: 'bg-[#F5EBD4] text-gold-dark'
       }
     };
 
     const CHAPTER_PALETTES = [
-      { wrap: 'bg-[#FAF7F2] border-[#E4DCD0]', icon: '<i class="fa-regular fa-flag text-crimson"></i>' },
-      { wrap: 'bg-[#FAF7F2] border-[#E4DCD0]', icon: '<i class="fa-regular fa-bookmark text-gold-dark"></i>' }
+      { wrap: 'bg-[#F6F2EA]/75', icon: '<i class="fa-regular fa-flag text-crimson"></i>' },
+      { wrap: 'bg-[#F6F2EA]/75', icon: '<i class="fa-regular fa-bookmark text-gold-dark"></i>' }
     ];
 
     const WEEKDAY_NAMES = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
@@ -920,18 +926,19 @@
         .replace(/'/g, '&#39;');
     }
 
-    function getDeadlineBadgeHtml(deadlineStr) {
+    /* 截止日降噪為純文字提示 */
+    function getDeadlineTextHtml(deadlineStr) {
       if (!deadlineStr) return '';
       const todayStr = getTodayStr();
       const todayObj = parseLocalDate(todayStr);
       const targetObj = parseLocalDate(deadlineStr);
       const diffDays = Math.round((targetObj - todayObj) / (1000 * 60 * 60 * 24));
       if (diffDays < 0) {
-        return `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8EAE8] text-crimson border border-crimson/30"><i class="fa-regular fa-clock"></i> 已過目標日 (${deadlineStr.slice(5)})</span>`;
+        return `<span class="text-crimson font-bold">已過目標日 (${deadlineStr.slice(5)})</span>`;
       } else if (diffDays === 0) {
-        return `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF2E1] text-gold-dark border border-gold/40"><i class="fa-solid fa-fire"></i> 今日截止</span>`;
+        return `<span class="text-gold-dark font-bold">今日截止</span>`;
       } else {
-        return `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-parchment text-leather-light border border-parchment-border"><i class="fa-regular fa-calendar"></i> 剩 ${diffDays} 天 (${deadlineStr.slice(5)})</span>`;
+        return `<span>剩 ${diffDays} 天 (${deadlineStr.slice(5)})</span>`;
       }
     }
 
@@ -1225,7 +1232,6 @@
       state.user.gold = Math.max(0, (state.user.gold || 0) + gold);
       saveState();
 
-      // 同步寫入古物工坊進度（任務 -> 探勘步數、書影 -> 訪客銅鈴）
       if (type === 'media') {
         syncWorkshopProgress('media');
       } else if (type !== 'knowledge') {
@@ -1377,15 +1383,15 @@
       const todayBtn = document.getElementById('compact-today-btn');
       if (isToday) {
         badge.textContent = '今天';
-        badge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-parchment text-leather-dark border border-parchment-border';
+        badge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-parchment text-leather-dark';
         todayBtn.classList.add('hidden');
       } else if (activeDate > todayStr) {
         badge.textContent = '未來預排';
-        badge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#FAF2E1] text-gold-dark border border-gold/40';
+        badge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#FAF2E1] text-gold-dark';
         todayBtn.classList.remove('hidden');
       } else {
         badge.textContent = '過去補登';
-        badge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#F8EAE8] text-crimson border border-crimson/30';
+        badge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#F8EAE8] text-crimson';
         todayBtn.classList.remove('hidden');
       }
 
@@ -1417,7 +1423,6 @@
       titleEl.textContent = `${miniCalYear}年 ${miniCalMonth + 1}月`;
 
       const firstDayObj = new Date(miniCalYear, miniCalMonth, 1);
-      // 週一為第一欄 (0=週一 ... 6=週日)
       const startOffset = (firstDayObj.getDay() + 6) % 7;
       const daysInMonth = new Date(miniCalYear, miniCalMonth + 1, 0).getDate();
       const todayStr = getTodayStr();
@@ -1444,7 +1449,7 @@
         if (isSelected) {
           numCls = 'bg-crimson text-white font-bold';
         } else if (isToday) {
-          numCls = 'border border-crimson text-crimson font-bold';
+          numCls = 'bg-[#F8EAE8] text-crimson font-bold';
         }
 
         const underlineHtml = (!isSelected && (hasPending || hasRecord))
@@ -1509,7 +1514,7 @@
       });
     }
 
-    // 快速委託
+    // 快速委託（無框純白膠囊）
     function renderQuickActions() {
       const container = document.getElementById('quick-actions-list');
       if (state.quickActions.length === 0) {
@@ -1517,12 +1522,12 @@
         return;
       }
       container.innerHTML = state.quickActions.map(q => `
-        <div class="inline-flex items-center bg-parchment/75 border border-parchment-border rounded-xl overflow-hidden">
-          <button onclick="triggerQuickAction('${q.id}')" class="px-3 py-1.5 text-xs font-bold text-leather-dark hover:bg-parchment active:scale-95 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-bolt text-gold-dark text-[11px]"></i>
+        <div class="soft-pill inline-flex items-center overflow-hidden">
+          <button onclick="triggerQuickAction('${q.id}')" class="pl-3 pr-2 py-1.5 text-xs font-bold text-leather-dark hover:bg-parchment/50 active:scale-95 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt text-gold-dark text-[10px]"></i>
             <span>${escapeHtml(q.text)}</span>
           </button>
-          <button onclick="deleteQuickAction('${q.id}')" class="px-2 py-1.5 text-[10px] text-leather-light/60 hover:text-crimson border-l border-parchment-border" aria-label="刪除快捷">
+          <button onclick="deleteQuickAction('${q.id}')" class="pr-2.5 pl-1 py-1.5 text-[10px] text-leather-light/45 hover:text-crimson transition" aria-label="刪除快捷">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -1578,7 +1583,7 @@
       const input = document.getElementById('today-task-input');
       const diffSelect = document.getElementById('today-task-diff');
       const text = input.value.trim();
-      const difficulty = diffSelect.value || 'medium';
+      const difficulty = diffSelect.value || 'easy';
       if (!text) return;
 
       state.pendingTasks.push({
@@ -1639,7 +1644,7 @@
             </label>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${diff.badgeCls}">${diff.label}</span>
-              <button type="button" onclick="deletePendingTask('${t.id}')" class="text-leather-light/50 hover:text-crimson px-1 py-1 text-xs" aria-label="刪除待辦">
+              <button type="button" onclick="deletePendingTask('${t.id}')" class="text-leather-light/45 hover:text-crimson px-1 py-1 text-xs" aria-label="刪除待辦">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -1668,7 +1673,6 @@
       const task = state.pendingTasks[idx];
       state.pendingTasks.splice(idx, 1);
 
-      // 若此待辦來自某條主線子任務，一併勾選主線中的該任務
       if (task.sourceQuestId && task.sourceChapterId && task.sourceTaskId) {
         const quest = (state.mainQuests || []).find(q => q.id === task.sourceQuestId);
         const ch = quest ? quest.chapters.find(c => c.id === task.sourceChapterId) : null;
@@ -1728,7 +1732,7 @@
       });
     }
 
-    // 書影紀錄與正在追一鍵打卡
+    // 書影紀錄與正在追一鍵打卡（無框柔和膠囊）
     function renderOngoingMedia() {
       const wrapper = document.getElementById('ongoing-media-wrapper');
       const list = document.getElementById('ongoing-media-list');
@@ -1745,12 +1749,12 @@
           ? '<i class="fa-solid fa-book-open text-gold-dark text-[11px]"></i>'
           : '<i class="fa-solid fa-film text-crimson text-[11px]"></i>';
         return `
-          <div class="inline-flex items-center bg-white border border-parchment-border rounded-xl overflow-hidden">
-            <button type="button" onclick="quickLogOngoingMedia('${m.id}')" class="px-2.5 py-1.5 text-xs font-bold text-leather-dark hover:bg-parchment/70 active:scale-95 transition flex items-center gap-1.5">
+          <div class="soft-pill inline-flex items-center overflow-hidden">
+            <button type="button" onclick="quickLogOngoingMedia('${m.id}')" class="pl-2.5 pr-2 py-1.5 text-xs font-bold text-leather-dark hover:bg-parchment/50 active:scale-95 transition flex items-center gap-1.5">
               ${iconHtml}
               <span class="max-w-[130px] truncate">${escapeHtml(m.title)}</span>
             </button>
-            <button type="button" onclick="completeOngoingMedia('${m.id}')" class="px-2 py-1.5 text-[10px] font-bold text-leather-light hover:text-leather-dark hover:bg-parchment border-l border-parchment-border transition" title="標記為已完食">
+            <button type="button" onclick="completeOngoingMedia('${m.id}')" class="pr-2.5 pl-1.5 py-1.5 text-[10px] font-bold text-leather-light hover:text-leather-dark transition" title="標記為已完食">
               <i class="fa-solid fa-check mr-0.5"></i>完食
             </button>
           </div>
@@ -1831,7 +1835,7 @@
       showToast(`已將「${item.title}」收進已完食清單！`, 'info');
     }
 
-    // 今日戰果與完成清單渲染
+    // 今日戰果與完成清單渲染（徹底消除框中框）
     function renderGroupedRecordsHtml(records) {
       if (!records || records.length === 0) return '';
 
@@ -1839,45 +1843,42 @@
         {
           key: 'tasks',
           title: '<i class="fa-solid fa-check-double text-gold-dark mr-1"></i> 完成任務與委託',
-          headerCls: 'bg-parchment/80 text-leather-dark border-b border-parchment-border',
-          badgeCls: 'bg-parchment text-leather-light border border-parchment-border',
+          badgeCls: 'bg-parchment text-leather-light',
           items: records.filter(r => r.type !== 'knowledge' && r.type !== 'media')
         },
         {
           key: 'knowledge',
           title: '<i class="fa-solid fa-book-open text-gold-dark mr-1"></i> 知識圖鑑筆記',
-          headerCls: 'bg-parchment/80 text-leather-dark border-b border-parchment-border',
-          badgeCls: 'bg-[#FAF2E1] text-gold-dark border border-gold/40',
+          badgeCls: 'bg-[#FAF2E1] text-gold-dark',
           items: records.filter(r => r.type === 'knowledge')
         },
         {
           key: 'media',
           title: '<i class="fa-solid fa-film text-crimson mr-1"></i> 書影足跡',
-          headerCls: 'bg-parchment/80 text-leather-dark border-b border-parchment-border',
-          badgeCls: 'bg-[#F8EAE8] text-crimson border border-crimson/30',
+          badgeCls: 'bg-[#F8EAE8] text-crimson',
           items: records.filter(r => r.type === 'media')
         }
       ].filter(g => g.items.length > 0);
 
       return groups.map(g => `
-        <div class="rounded-xl border border-parchment-border bg-white overflow-hidden">
-          <div class="px-3 py-1.5 ${g.headerCls} flex items-center justify-between text-xs font-bold">
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-bold text-leather-light pb-1.5 border-b border-parchment-border/70">
             <span>${g.title}</span>
-            <span class="text-leather-light font-medium">${g.items.length} 筆</span>
+            <span class="font-medium">${g.items.length} 筆</span>
           </div>
-          <div class="divide-y divide-parchment-border/70">
+          <div class="divide-y divide-parchment-border/50">
             ${g.items.map(r => `
-              <div class="px-3 py-2 flex items-start justify-between gap-2">
+              <div class="py-2 flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
                     ${r.badge ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded ${g.badgeCls}">${escapeHtml(r.badge)}</span>` : ''}
-                    <span class="text-[10px] text-leather-light">${formatTime(r.time)}</span>
+                    <span class="text-[10px] text-leather-light/80">${formatTime(r.time)}</span>
                   </div>
                   <div class="text-xs text-leather-dark whitespace-pre-line break-words leading-snug">${escapeHtml(r.text)}</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span class="text-[10px] font-rpg font-bold text-gold-dark">+${r.exp} EXP / +${r.gold} G</span>
-                  <button type="button" onclick="undoRecord('${r.id}')" class="text-leather-light/50 hover:text-crimson p-1 text-xs" title="撤回此紀錄">
+                  <button type="button" onclick="undoRecord('${r.id}')" class="text-leather-light/45 hover:text-crimson p-1 text-xs" title="撤回此紀錄">
                     <i class="fa-solid fa-rotate-left"></i>
                   </button>
                 </div>
@@ -1893,7 +1894,7 @@
       const shortDate = activeDate.slice(5).replace('-', '/');
 
       document.getElementById('today-date-label').textContent = isToday ? '今日戰果' : `${shortDate} 戰果`;
-      document.getElementById('today-exp-label').textContent = isToday ? '今日 EXP' : '當日 EXP';
+      document.getElementById('today-exp-label').textContent = 'EXP';
       document.getElementById('today-gold-label').textContent = isToday ? '今日金幣' : '當日金幣';
       document.getElementById('today-completed-title').textContent = isToday ? '今日完成清單' : `${shortDate} 完成清單`;
 
@@ -1946,18 +1947,18 @@
           const chapters = quest.chapters || [];
           const doneCount = getQuestDoneSteps(quest);
           const completedChaptersCount = chapters.filter(ch => ch.completed).length;
-          const deadlineHtml = getDeadlineBadgeHtml(quest.deadline);
+          const deadlineText = getDeadlineTextHtml(quest.deadline);
 
           const chaptersHtml = chapters.map((ch, chIdx) => {
             const chTotal = ch.tasks.length;
             const chDone = ch.tasks.filter(t => t.done).length;
             const palette = CHAPTER_PALETTES[chIdx % CHAPTER_PALETTES.length];
             const cardTintCls = ch.completed
-              ? 'bg-[#FAF5EB] border-gold/60'
+              ? 'bg-[#F5ECD9]/75'
               : palette.wrap;
 
             const chBodyHtml = ch.collapsed ? '' : `
-              <div class="mt-2.5 pt-2.5 border-t border-parchment-border/80 space-y-2">
+              <div class="mt-2.5 pt-2.5 border-t border-parchment-border/60 space-y-2">
                 <!-- 該章節內新增小任務 -->
                 <form onsubmit="addSubtaskToChapter(event, '${quest.id}', '${ch.id}')" class="flex gap-1.5">
                   <input id="subtask-input-${quest.id}-${ch.id}" type="text" placeholder="在「${escapeHtml(ch.title)}」新增小任務..." class="flex-1 min-w-0 px-2.5 py-1.5 text-xs" required />
@@ -1967,15 +1968,15 @@
                 </form>
 
                 <!-- 章節內小任務清單 -->
-                <div id="chapter-tasks-${quest.id}-${ch.id}" data-chapter-id="${ch.id}" class="divide-y divide-parchment-border/75 min-h-[28px]">
+                <div id="chapter-tasks-${quest.id}-${ch.id}" data-chapter-id="${ch.id}" class="divide-y divide-parchment-border/55 min-h-[28px]">
                   ${chTotal === 0
                     ? `<div class="chapter-empty-hint text-[11px] text-center text-leather-light/80 py-2">尚無小任務，可在上方新增或從其他章節拖曳過來</div>`
                     : ch.tasks.map(task => {
                         const isAssigned = !task.done && task.assignedPendingId && state.pendingTasks.some(pt => pt.id === task.assignedPendingId);
                         const assignBtnHtml = !task.done ? (
                           isAssigned
-                            ? `<button type="button" onclick="switchTab('today')" class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-parchment text-leather-dark border border-parchment-border transition" title="已排入今日待辦，點擊前往查看"><i class="fa-solid fa-check mr-0.5"></i>今日</button>`
-                            : `<button type="button" onclick="assignSubtaskToToday('${quest.id}', '${ch.id}', '${task.id}')" class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-white hover:bg-parchment text-leather-light hover:text-leather-dark border border-parchment-border transition active:scale-95" title="排入今日待辦清單"><i class="fa-solid fa-thumbtack mr-0.5 text-crimson"></i>排今日</button>`
+                            ? `<button type="button" onclick="switchTab('today')" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-leather-dark transition" title="已排入今日待辦，點擊前往查看"><i class="fa-solid fa-check mr-0.5"></i>今日</button>`
+                            : `<button type="button" onclick="assignSubtaskToToday('${quest.id}', '${ch.id}', '${task.id}')" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 hover:bg-white text-leather-light hover:text-leather-dark transition active:scale-95" title="排入今日待辦清單"><i class="fa-solid fa-thumbtack mr-0.5 text-crimson"></i>排今日</button>`
                         ) : '';
 
                         return `
@@ -1989,7 +1990,7 @@
                             </label>
                             <div class="flex items-center gap-1 shrink-0">
                               ${assignBtnHtml}
-                              <button type="button" onclick="deleteBossSubtask('${quest.id}', '${ch.id}', '${task.id}')" class="text-leather-light/50 hover:text-crimson px-1 py-0.5 text-[11px]" aria-label="刪除步驟">
+                              <button type="button" onclick="deleteBossSubtask('${quest.id}', '${ch.id}', '${task.id}')" class="text-leather-light/45 hover:text-crimson px-1 py-0.5 text-[11px]" aria-label="刪除步驟">
                                 <i class="fa-solid fa-trash-can"></i>
                               </button>
                             </div>
@@ -2002,7 +2003,7 @@
             `;
 
             return `
-              <div data-chapter-id="${ch.id}" class="rounded-xl border ${cardTintCls} p-2.5 transition-all">
+              <div data-chapter-id="${ch.id}" class="rounded-xl ${cardTintCls} p-3 transition-all">
                 <div class="flex items-center justify-between gap-1.5">
                   <div class="flex items-center gap-1.5 min-w-0 flex-1">
                     <span class="drag-handle chapter-drag-handle px-0.5 py-1 shrink-0" title="按住拖曳調整章節順序">
@@ -2011,23 +2012,23 @@
                     <div onclick="toggleChapterCollapse('${quest.id}', '${ch.id}')" class="min-w-0 flex-1 cursor-pointer">
                       <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="text-xs font-bold ${ch.completed ? 'text-gold-dark' : 'text-leather-dark'} break-words">${ch.completed ? '<i class="fa-solid fa-medal text-gold-dark mr-0.5"></i>' : palette.icon + ' '}${escapeHtml(ch.title)}</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-white text-leather-light border border-parchment-border shrink-0">${chDone} / ${chTotal}</span>
+                        <span class="text-[10px] font-medium text-leather-light shrink-0">${chDone} / ${chTotal}</span>
                       </div>
                     </div>
                   </div>
 
-                  <!-- 章節右側控制 -->
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="toggleChapterComplete('${quest.id}', '${ch.id}')" class="text-[10px] font-bold px-2 py-1 rounded-lg border transition active:scale-95 ${ch.completed ? 'bg-gold text-white border-gold-dark' : 'bg-white hover:bg-parchment text-leather-dark border-parchment-border'}" title="標記章節里程碑達成（首次達成 +50 G）">
+                  <!-- 章節右側控制（去框化乾淨小 icon） -->
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    <button type="button" onclick="toggleChapterComplete('${quest.id}', '${ch.id}')" class="text-[10px] font-bold px-2 py-1 rounded-full transition active:scale-95 mr-0.5 ${ch.completed ? 'bg-gold text-white' : 'bg-white/90 hover:bg-white text-leather-dark'}" title="標記章節里程碑達成（首次達成 +50 G）">
                       ${ch.completed ? '<i class="fa-solid fa-check mr-0.5"></i>已達成' : '里程碑'}
                     </button>
-                    <button type="button" onclick="openEditChapterModal('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md hover:bg-white text-leather-light hover:text-leather-dark flex items-center justify-center transition" title="編輯章節名稱">
+                    <button type="button" onclick="openEditChapterModal('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md hover:bg-white/70 text-leather-light/75 hover:text-leather-dark flex items-center justify-center transition" title="編輯章節名稱">
                       <i class="fa-solid fa-pen text-[10px]"></i>
                     </button>
-                    <button type="button" onclick="deleteChapterConfirm('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md hover:bg-crimson/10 text-leather-light/60 hover:text-crimson flex items-center justify-center transition" title="刪除章節">
+                    <button type="button" onclick="deleteChapterConfirm('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md hover:bg-crimson/10 text-leather-light/55 hover:text-crimson flex items-center justify-center transition" title="刪除章節">
                       <i class="fa-solid fa-trash-can text-[10px]"></i>
                     </button>
-                    <button type="button" onclick="toggleChapterCollapse('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md bg-white hover:bg-parchment border border-parchment-border text-leather-dark flex items-center justify-center active:scale-95 transition" title="${ch.collapsed ? '展開章節' : '收合章節'}">
+                    <button type="button" onclick="toggleChapterCollapse('${quest.id}', '${ch.id}')" class="w-6 h-6 rounded-md hover:bg-white/70 text-leather-light hover:text-leather-dark flex items-center justify-center active:scale-95 transition" title="${ch.collapsed ? '展開章節' : '收合章節'}">
                       <i class="fa-solid fa-chevron-${ch.collapsed ? 'down' : 'up'} text-[10px]"></i>
                     </button>
                   </div>
@@ -2039,10 +2040,10 @@
           }).join('');
 
           const bodyHtml = quest.collapsed ? '' : `
-            <div class="mt-3 pt-3 border-t border-parchment-border">
+            <div class="mt-3 pt-3 border-t border-gold/20">
               <div class="flex items-center justify-between gap-2 mb-2.5">
                 <p class="text-[11px] text-leather-light">
-                  每完成一步 <span class="font-bold text-crimson">+${scaleInfo.exp} EXP/G</span> · 達成章節里程碑 <span class="font-bold text-gold-dark">+50 G</span>
+                  每步 <span class="font-bold text-crimson">+${scaleInfo.exp} EXP/G</span> · 里程碑 <span class="font-bold text-gold-dark">+50 G</span>
                 </p>
                 <button type="button" onclick="openAddChapterModal('${quest.id}')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-leather text-parchment-light hover:bg-leather-dark active:scale-95 transition flex items-center gap-1">
                   <i class="fa-solid fa-folder-plus"></i> 新增章節
@@ -2055,9 +2056,9 @@
               </div>
 
               <!-- 自主宣告結案列 -->
-              <div class="mt-3 pt-2.5 border-t border-parchment-border flex items-center justify-between gap-2">
+              <div class="mt-3 pt-2.5 border-t border-gold/20 flex items-center justify-between gap-2">
                 <span class="text-[10px] text-leather-light">所有章節都完成後，可在此宣告主線結案</span>
-                <button type="button" onclick="confirmCompleteMainQuest('${quest.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white hover:bg-parchment text-leather-dark border border-gold/60 active:scale-95 transition shrink-0">
+                <button type="button" onclick="confirmCompleteMainQuest('${quest.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white text-leather-dark active:scale-95 transition shrink-0">
                   <i class="fa-solid fa-trophy text-gold-dark mr-1"></i>宣告主線結案
                 </button>
               </div>
@@ -2072,28 +2073,26 @@
                     <i class="fa-solid fa-grip-vertical text-sm"></i>
                   </span>
                   <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <!-- 降噪資訊列：1 個無框規模標籤 + 純文字點點分隔資訊 -->
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1 text-[11px] text-leather-light">
                       <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${scaleInfo.badgeCls}">
                         ${scaleInfo.icon} ${scaleInfo.label}
                       </span>
-                      <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-leather-dark border border-parchment-border">
-                        <i class="fa-solid fa-khanda text-gold-dark"></i> 已推進 ${doneCount} 步
-                      </span>
-                      <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-leather-light border border-parchment-border">
-                        <i class="fa-regular fa-flag text-crimson"></i> 章節 ${completedChaptersCount}/${chapters.length}
-                      </span>
-                      ${deadlineHtml}
+                      <span>已推進 <strong class="text-leather-dark">${doneCount}</strong> 步</span>
+                      <span>·</span>
+                      <span>章節 ${completedChaptersCount}/${chapters.length}</span>
+                      ${deadlineText ? `<span>·</span>${deadlineText}` : ''}
                     </div>
                     <h3 onclick="toggleMainQuestCollapse('${quest.id}')" class="font-serif font-bold text-lg text-leather-dark break-words leading-snug cursor-pointer">${escapeHtml(quest.title)}</h3>
                   </div>
                 </div>
 
-                <!-- 右上操作按鈕：收合／展開、刪除 -->
-                <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" onclick="toggleMainQuestCollapse('${quest.id}')" class="w-7 h-7 rounded-lg bg-white hover:bg-parchment border border-parchment-border text-leather-dark flex items-center justify-center active:scale-95 transition" title="${quest.collapsed ? '展開任務' : '收合卡片'}">
+                <!-- 右上操作按鈕：去框乾淨小 icon -->
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" onclick="toggleMainQuestCollapse('${quest.id}')" class="w-7 h-7 rounded-lg hover:bg-gold/10 text-leather-light hover:text-leather-dark flex items-center justify-center active:scale-95 transition" title="${quest.collapsed ? '展開任務' : '收合卡片'}">
                     <i class="fa-solid fa-chevron-${quest.collapsed ? 'down' : 'up'} text-xs"></i>
                   </button>
-                  <button type="button" onclick="deleteMainQuestConfirm('${quest.id}')" class="w-7 h-7 rounded-lg hover:bg-crimson/10 text-leather-light/60 hover:text-crimson flex items-center justify-center transition" title="刪除主線">
+                  <button type="button" onclick="deleteMainQuestConfirm('${quest.id}')" class="w-7 h-7 rounded-lg hover:bg-crimson/10 text-leather-light/55 hover:text-crimson flex items-center justify-center transition" title="刪除主線">
                     <i class="fa-solid fa-trash-can text-xs"></i>
                   </button>
                 </div>
@@ -2593,7 +2592,7 @@
             <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleMonthlyTask('${t.id}')" class="w-4 h-4 rounded shrink-0 cursor-pointer" />
             <span class="text-sm break-words ${t.done ? 'line-through text-leather-light' : 'text-leather-dark font-medium'}">${escapeHtml(t.text)}</span>
           </label>
-          <button onclick="deleteMonthlyTask('${t.id}')" class="text-leather-light/50 hover:text-crimson px-1.5 py-1 text-xs shrink-0" aria-label="刪除例行項目">
+          <button onclick="deleteMonthlyTask('${t.id}')" class="text-leather-light/45 hover:text-crimson px-1.5 py-1 text-xs shrink-0" aria-label="刪除例行項目">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </div>
@@ -2695,7 +2694,7 @@
     function highlightHashtagsHtml(text) {
       const escaped = escapeHtml(text);
       return escaped.replace(/#([^\s#.,!?;:，。！？；：()（）【】「」]+)/g, (match, tag) => {
-        return `<span onclick="toggleCodexTagFilter('${tag.replace(/'/g, "\\'")}')" class="inline-block text-gold-dark font-bold bg-[#FAF2E1] hover:bg-gold/25 border border-gold/40 px-1.5 py-0.2 rounded cursor-pointer transition">${match}</span>`;
+        return `<span onclick="toggleCodexTagFilter('${tag.replace(/'/g, "\\'")}')" class="inline-block text-gold-dark font-bold bg-[#F5ECD9] hover:bg-gold/25 px-1.5 py-0.2 rounded cursor-pointer transition">${match}</span>`;
       });
     }
 
@@ -2715,7 +2714,7 @@
           btn.className = 'py-2 rounded-lg text-xs font-bold bg-leather text-parchment-light transition';
           panel.classList.remove('hidden');
         } else {
-          btn.className = 'py-2 rounded-lg text-xs font-bold text-leather-dark hover:bg-white/70 transition';
+          btn.className = 'py-2 rounded-lg text-xs font-bold text-leather-dark hover:bg-white/60 transition';
           panel.classList.add('hidden');
         }
       });
@@ -2731,13 +2730,14 @@
       }
     }
 
+    /* 溫故知新：直接優雅排版在象牙金卡片內，移除多餘白底外框 */
     function renderCodexReview(forceNew = false) {
       const container = document.getElementById('codex-review-card');
       if (!container) return;
       const knowledgeRecords = state.records.filter(r => r.type === 'knowledge');
 
       if (knowledgeRecords.length === 0) {
-        container.innerHTML = `<p class="text-xs text-leather-light py-2">典籍目前還是空的，去「今日紀錄 ➔ 新知識」寫下第一則筆記，就能在這裡每日抽卡複習！</p>`;
+        container.innerHTML = `<p class="text-xs text-leather-light py-1">典籍目前還是空的，去「今日紀錄 ➔ 新知識」寫下第一則筆記，就能在這裡每日抽卡複習！</p>`;
         return;
       }
 
@@ -2753,11 +2753,8 @@
       }
 
       container.innerHTML = `
-        <div class="bg-white border border-parchment-border rounded-xl p-3">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-parchment text-leather-dark"><i class="fa-solid fa-book-open text-gold-dark mr-1"></i>知識典籍</span>
-            <span class="text-[11px] text-leather-light">記錄於 ${target.date}</span>
-          </div>
+        <div class="pt-1">
+          <div class="text-[11px] text-leather-light mb-1.5">記錄於 ${target.date}</div>
           <div class="text-sm text-leather-dark whitespace-pre-line break-words leading-relaxed font-medium">${highlightHashtagsHtml(target.text)}</div>
         </div>
       `;
@@ -2869,14 +2866,14 @@
         <div class="py-3 px-1">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="text-[11px] text-leather-light font-medium">${r.date}</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="toggleKnowledgeStar('${r.id}')" class="w-6 h-6 rounded-md flex items-center justify-center ${r.starred ? 'text-gold-dark bg-[#FAF2E1]' : 'text-leather-light/50 hover:text-gold-dark'} transition" title="標記精華">
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="toggleKnowledgeStar('${r.id}')" class="w-6 h-6 rounded-md flex items-center justify-center ${r.starred ? 'text-gold-dark' : 'text-leather-light/45 hover:text-gold-dark'} transition" title="標記精華">
                 <i class="fa-${r.starred ? 'solid' : 'regular'} fa-star text-xs"></i>
               </button>
-              <button type="button" onclick="openEditKnowledgeModal('${r.id}')" class="w-6 h-6 rounded-md flex items-center justify-center text-leather-light/65 hover:text-leather-dark hover:bg-parchment transition" title="編輯內容">
+              <button type="button" onclick="openEditKnowledgeModal('${r.id}')" class="w-6 h-6 rounded-md flex items-center justify-center text-leather-light/55 hover:text-leather-dark hover:bg-parchment transition" title="編輯內容">
                 <i class="fa-solid fa-pen text-[11px]"></i>
               </button>
-              <button type="button" onclick="undoRecord('${r.id}')" class="w-6 h-6 rounded-md flex items-center justify-center text-leather-light/50 hover:text-crimson hover:bg-crimson/10 transition" title="刪除此筆記">
+              <button type="button" onclick="undoRecord('${r.id}')" class="w-6 h-6 rounded-md flex items-center justify-center text-leather-light/45 hover:text-crimson hover:bg-crimson/10 transition" title="刪除此筆記">
                 <i class="fa-solid fa-trash-can text-[11px]"></i>
               </button>
             </div>
@@ -2926,8 +2923,8 @@
           ? '<i class="fa-solid fa-book-open text-gold-dark text-xs"></i>'
           : '<i class="fa-solid fa-film text-crimson text-xs"></i>';
         const statusBadge = m.status === 'ongoing'
-          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF2E1] text-gold-dark border border-gold/40">正在追</span>`
-          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-parchment text-leather-light border border-parchment-border">已完食</span>`;
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF2E1] text-gold-dark">正在追</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-parchment text-leather-light">已完食</span>`;
         return `
           <div class="flex items-center justify-between gap-2 py-2.5 px-1">
             <div class="min-w-0 flex-1">
@@ -2946,7 +2943,7 @@
               <button type="button" onclick="toggleMediaStatusFromArchive('${m.id}')" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-parchment hover:bg-parchment-dark text-leather-dark transition">
                 ${m.status === 'ongoing' ? '標為完食' : '繼續追'}
               </button>
-              <button type="button" onclick="deleteMediaFromArchive('${m.id}')" class="text-leather-light/50 hover:text-crimson px-1.5 py-1 text-xs" aria-label="刪除書影">
+              <button type="button" onclick="deleteMediaFromArchive('${m.id}')" class="text-leather-light/45 hover:text-crimson px-1.5 py-1 text-xs" aria-label="刪除書影">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -2973,7 +2970,7 @@
       showToast('已從書影收藏移除', 'info');
     }
 
-    // ==================== 冒險月曆回顧 ====================
+    // ==================== 冒險月曆回顧（去格線邊框） ====================
     function renderHistoryCalendar() {
       const titleEl = document.getElementById('calendar-month-title');
       const grid = document.getElementById('calendar-grid');
@@ -3004,19 +3001,19 @@
         const hasMedia = dayRecords.some(r => r.type === 'media');
         const hasPending = dayPending.length > 0;
 
-        let bgClass = 'bg-white border-parchment-border/80';
+        let bgClass = 'bg-transparent hover:bg-parchment/70';
         if (dayExp >= 60) {
-          bgClass = 'bg-[#FAF2E1] border-gold';
+          bgClass = 'bg-[#F5E9D0]';
         } else if (dayExp > 0) {
-          bgClass = 'bg-[#FAF5EB] border-gold/50';
+          bgClass = 'bg-[#FAF5EB]';
         }
 
         const isSelected = dStr === selectedHistoryDate;
         const isToday = dStr === todayStr;
-        const selectedClass = isSelected ? 'ring-2 ring-crimson scale-[1.03] z-10' : '';
+        const selectedClass = isSelected ? 'ring-2 ring-crimson bg-white z-10' : '';
 
         cellsHtml += `
-          <button onclick="selectHistoryDate('${dStr}')" class="h-12 rounded-xl border ${bgClass} ${selectedClass} flex flex-col items-center justify-between py-1 px-0.5 transition relative">
+          <button onclick="selectHistoryDate('${dStr}')" class="h-12 rounded-xl ${bgClass} ${selectedClass} flex flex-col items-center justify-between py-1 px-0.5 transition relative">
             <span class="text-xs font-bold ${isToday ? 'text-crimson underline' : 'text-leather-dark'}">${day}</span>
             <div class="flex items-center gap-0.5 h-3">
               ${hasTask ? '<span class="w-1.5 h-1.5 rounded-full bg-leather"></span>' : ''}
@@ -3070,14 +3067,14 @@
       }
 
       const pendingHtml = dayPending.length > 0 ? `
-        <div class="rounded-xl border border-gold/45 bg-white overflow-hidden mb-2">
-          <div class="px-3 py-1.5 bg-[#FAF2E1] text-gold-dark flex items-center justify-between text-xs font-bold">
+        <div class="mb-2">
+          <div class="flex items-center justify-between text-[11px] font-bold text-gold-dark pb-1.5 border-b border-gold/25">
             <span><i class="fa-regular fa-clock mr-1"></i> 待完成 / 預排待辦</span>
             <span>${dayPending.length} 項</span>
           </div>
-          <div class="divide-y divide-parchment-border/70">
+          <div class="divide-y divide-gold/15">
             ${dayPending.map(t => `
-              <div class="px-3 py-2 text-xs text-leather-dark font-medium flex items-center justify-between gap-2">
+              <div class="py-2 text-xs text-leather-dark font-medium flex items-center justify-between gap-2">
                 <span class="truncate">${escapeHtml(t.text)}</span>
                 <span class="text-[10px] text-gold-dark shrink-0">${(DIFF_MAP[t.difficulty] || DIFF_MAP.medium).label}</span>
               </div>
@@ -3112,7 +3109,7 @@
           rankCard.innerHTML = `
             <div class="flex items-center justify-between mb-1.5">
               <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-full bg-white border border-gold/50 text-gold-dark flex items-center justify-center text-sm">${rankInfo.current.icon}</span>
+                <span class="w-8 h-8 rounded-full bg-white text-gold-dark flex items-center justify-center text-sm">${rankInfo.current.icon}</span>
                 <div>
                   <div class="text-[10px] text-leather-light">目前公會階級</div>
                   <div class="font-serif font-bold text-sm text-leather-dark">${rankInfo.current.title}</div>
@@ -3130,7 +3127,7 @@
         } else {
           rankCard.innerHTML = `
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-full bg-white border border-gold/50 text-gold-dark flex items-center justify-center text-sm">${rankInfo.current.icon}</span>
+              <span class="w-8 h-8 rounded-full bg-white text-gold-dark flex items-center justify-center text-sm">${rankInfo.current.icon}</span>
               <div>
                 <div class="text-[10px] text-gold-dark font-bold">最高榮譽殿堂</div>
                 <div class="font-serif font-bold text-sm text-leather-dark">${rankInfo.current.title}</div>
@@ -3199,7 +3196,7 @@
                 <button onclick="redeemReward('${r.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${canAfford ? 'wax-seal text-parchment-light active:scale-95' : 'bg-parchment text-leather-light/60 cursor-not-allowed'}">
                   兌換
                 </button>
-                <button onclick="deleteReward('${r.id}')" class="text-leather-light/50 hover:text-crimson p-1.5 text-xs" aria-label="刪除獎勵">
+                <button onclick="deleteReward('${r.id}')" class="text-leather-light/45 hover:text-crimson p-1.5 text-xs" aria-label="刪除獎勵">
                   <i class="fa-solid fa-trash-can"></i>
                 </button>
               </div>
